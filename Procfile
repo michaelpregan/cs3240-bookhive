@@ -1,1 +1,1 @@
-web: gunicorn djherokuapp.wsgi:application --log-file -
+web: gunicorn djHerokuApp.wsgi:application --log-file -
