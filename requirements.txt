@@ -135,7 +135,6 @@ numpy==1.26.4
 openai==1.14.2
 openai-whisper==20231117
 opencv-python==4.10.0.84
-opencv-python-headless==4.9.0.80
 opt-einsum==3.3.0
 optree==0.10.0
 overcooked_ai==1.1.0
@@ -191,7 +190,6 @@ requests==2.31.0
 requests-toolbelt==1.0.0
 Resemblyzer==0.1.4
 rich==13.7.1
-roboflow==1.1.27
 rsa==4.9
 scikit-learn==1.4.1.post1
 scipy==1.12.0
