@@ -52,7 +52,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "djHerokuApp.urls"
+ROOT_URLCONF = "BookHive.urls"
 
 TEMPLATES = [
     {
@@ -70,7 +70,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "djHerokuApp.wsgi.application"
+WSGI_APPLICATION = "BookHive.wsgi.application"
 
 
 # Database
