@@ -1,1 +1,1 @@
-web: gunicorn djHerokuApp.wsgi:application --log-file -
+web: gunicorn BookHive.wsgi:application --log-file -
