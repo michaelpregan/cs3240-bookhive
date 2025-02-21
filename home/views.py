@@ -6,8 +6,9 @@ from .models import UserProfile
 
 
 def home(request):
-    if request.user.userprofile.user_type == "librarian":
-        return redirect('librarian_view')
+    if request.user.is_authenticated:
+        if request.user.userprofile.user_type == "librarian":
+            return redirect('librarian_view')
     return render(request, "home/home.html")
 
 @login_required
