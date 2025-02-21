@@ -10,5 +10,10 @@ class UserProfile(models.Model):
     location = models.CharField(max_length=255, blank=True, null=True)
     university = models.CharField(max_length=255, blank=True, null=True)
 
+    class UserType(models.TextChoices):
+        LIBRARIAN = "librarian"
+        PATRON = "patron"
+    user_type = models.CharField(max_length=10, choices=UserType.choices, default=UserType.PATRON)
+
     def __str__(self):
         return self.user.username
