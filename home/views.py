@@ -6,7 +6,14 @@ from .models import UserProfile
 
 
 def home(request):
+    if request.user.userprofile.user_type == "librarian":
+        return redirect('librarian_view')
     return render(request, "home/home.html")
+
+@login_required
+def librarian_view(request):
+    return render(request, "home/librarian_view.html")
+
 
 @login_required
 def profile_settings(request):
@@ -16,7 +23,7 @@ def profile_settings(request):
         form = ProfileSettingsForm(request.POST, request.FILES, instance=user_profile)
         if form.is_valid():
             form.save()
-            return redirect("home")  
+            return redirect("home")
 
     else:
         form = ProfileSettingsForm(instance=user_profile)
