@@ -1,5 +1,24 @@
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
+from .forms import ProfileSettingsForm
+from .models import UserProfile
+
 
 def home(request):
-    return render(request, "home.html")
+    return render(request, "home/home.html")
+
+@login_required
+def profile_settings(request):
+    user_profile, created = UserProfile.objects.get_or_create(user=request.user)
+
+    if request.method == "POST":
+        form = ProfileSettingsForm(request.POST, request.FILES, instance=user_profile)
+        if form.is_valid():
+            form.save()
+            return redirect("home")  
+
+    else:
+        form = ProfileSettingsForm(instance=user_profile)
+
+    return render(request, "home/profile_settings.html", {"form": form})

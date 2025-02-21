@@ -1,0 +1,14 @@
+from django import forms
+from .models import UserProfile
+
+class ProfileSettingsForm(forms.ModelForm):
+    class Meta:
+        model = UserProfile
+        fields = ['first_name', 'last_name', 'age', 'location', 'university']
+        widgets = {
+            'first_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'age': forms.NumberInput(attrs={'class': 'form-control', 'min': 1}),
+            'location': forms.TextInput(attrs={'class': 'form-control'}),
+            'university': forms.TextInput(attrs={'class': 'form-control'}),
+        }

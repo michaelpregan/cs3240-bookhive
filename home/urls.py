@@ -1,6 +1,7 @@
 from django.urls import path
-from .views import home
+from .views import home, profile_settings
 
 urlpatterns = [
     path("", home, name="home"),  # Root URL will show "Hello, World!"
+    path("profile-settings/", profile_settings, name="profile_settings"),
 ]
