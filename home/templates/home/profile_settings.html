@@ -1,0 +1,44 @@
+{% load static %}
+{% load socialaccount %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Settings</title>
+</head>
+<body>
+    <h2>Profile Settings</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div>
+            <label>First Name:</label>
+            {{ form.first_name }}
+        </div>
+
+        <div>
+            <label>Last Name:</label>
+            {{ form.last_name }}
+        </div>
+        
+        <div>
+            <label>Age:</label>
+            {{ form.age }}
+        </div>
+
+        <div>
+            <label>Location:</label>
+            {{ form.location }}
+        </div>
+
+        <div>
+            <label>University:</label>
+            {{ form.university }}
+        </div>
+
+        <button type="submit">Save Changes</button>
+    </form>
+</body>
+</html>
