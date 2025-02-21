@@ -13,30 +13,12 @@
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
         
+        {% for field in form %}
         <div>
-            <label>First Name:</label>
-            {{ form.first_name }}
+            <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+            {{ field }}
         </div>
-
-        <div>
-            <label>Last Name:</label>
-            {{ form.last_name }}
-        </div>
-        
-        <div>
-            <label>Age:</label>
-            {{ form.age }}
-        </div>
-
-        <div>
-            <label>Location:</label>
-            {{ form.location }}
-        </div>
-
-        <div>
-            <label>University:</label>
-            {{ form.university }}
-        </div>
+        {% endfor %}
 
         <button type="submit">Save Changes</button>
     </form>
