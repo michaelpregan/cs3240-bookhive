@@ -7,9 +7,22 @@ from .models import UserProfile
 
 def home(request):
     if request.user.is_authenticated:
+
+        if not hasattr(request.user, 'userprofile'):
+            return redirect('profile_settings')
+
         if request.user.userprofile.user_type == "librarian":
             return redirect('librarian_view')
+        elif request.user.userprofile.user_type == "patron":
+            return redirect('patron_view')
+
     return render(request, "home/home.html")
+
+
+@login_required
+def patron_view(request):
+    return render(request, "home/patron_view.html")
+
 
 @login_required
 def librarian_view(request):
