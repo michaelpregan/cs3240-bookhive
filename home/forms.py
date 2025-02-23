@@ -13,3 +13,14 @@ class ProfileSettingsForm(forms.ModelForm):
             'university': forms.TextInput(attrs={'class': 'form-control'}),
             'user_type': forms.Select(attrs={'class': 'form-control'})
         }
+
+    def save(self, commit=True):
+        profile = super().save(commit=False)
+        if profile.user:
+            profile.user.first_name = self.cleaned_data.get('first_name', '')
+            profile.user.last_name = self.cleaned_data.get('last_name', '')
+            if commit:
+                profile.user.save()
+        if commit:
+            profile.save()
+        return profile
