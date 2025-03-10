@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from .forms import ProfileSettingsForm
 from .models import UserProfile
+from .forms import BookForm
 
 
 def home(request):
@@ -43,3 +44,15 @@ def profile_settings(request):
         form = ProfileSettingsForm(instance=user_profile)
 
     return render(request, "home/profile_settings.html", {"form": form})
+
+@login_required
+def add_book(request):
+    if request.method == 'POST':
+        form = BookForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('librarian_view')  
+    else:
+        form = BookForm()
+    
+    return render(request, 'home/add_book.html', {'form': form})

@@ -9,5 +9,7 @@
   <h2>Hello Librarian {{ user.first_name }}!</h2>
   <p class="lead">Manage the library, books, and patrons.</p>
 
+  <a href="{% url 'add_book' %}" class="btn">Add Book</a>
+
 </div>
 {% endblock content %}
