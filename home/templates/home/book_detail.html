@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }}{% endblock title %}
+
+{% block content %}
+  <h2>{{ book.title }}</h2>
+  <p><strong>Author:</strong> {{ book.author }}</p>
+  <p><strong>ISBN:</strong> {{ book.isbn }}</p>
+  <p><strong>Subject:</strong> {{ book.subject }}</p>
+  <p><strong>Publication Year:</strong> {{ book.publication_year }}</p>
+  <p><strong>Description:</strong> {{ book.description }}</p>
+
+  <a href="{% url 'librarian_view' %}" class="btn btn-secondary">Back to List</a>
+{% endblock content %}

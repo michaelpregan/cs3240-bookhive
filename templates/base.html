@@ -34,9 +34,29 @@
       <div class="collapse navbar-collapse" id="navbarContent">
         <ul class="navbar-nav ms-auto">
           {% if user.is_authenticated %}
-            <li class="nav-item">
+            <!-- <li class="nav-item">
               <a class="nav-link" href="{% url 'profile_settings' %}">Profile Settings</a>
-            </li>
+            </li> -->
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                id="navbarDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                Menu
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                <li>
+                  <a class="dropdown-item" href="{% url 'profile_settings' %}">Profile Settings</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'librarian_view' %}">Manage My Books</a>
+                </li>
+              </ul>
+            </li> 
           {% else %}
             <li class="nav-item">
               <a class="nav-link" href="{% provider_login_url 'google' %}?next=/">Log In or Sign Up</a>
