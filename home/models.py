@@ -25,6 +25,7 @@ class Book(models.Model):
     subject = models.CharField(max_length=100, blank=True, null=True)
     publication_year = models.IntegerField(blank=True, null=True)
     description = models.TextField(blank=True, null=True)
+    book_picture = models.ImageField(upload_to='book_pictures/', null=True, blank=True)
 
 
     def __str__(self):

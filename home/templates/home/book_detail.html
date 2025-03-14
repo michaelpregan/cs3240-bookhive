@@ -8,6 +8,11 @@
   <p><strong>Subject:</strong> {{ book.subject }}</p>
   <p><strong>Publication Year:</strong> {{ book.publication_year }}</p>
   <p><strong>Description:</strong> {{ book.description }}</p>
+    {% if book.book_picture %}
+    <img src="{{ book.book_picture.url }}" alt="Book Picture" width="150">
+    {% else %}
+        <p>No book picture uploaded.</p>
+    {% endif %}
 
   <a href="{% url 'librarian_view' %}" class="btn btn-secondary">Back to List</a>
 {% endblock content %}

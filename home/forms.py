@@ -29,5 +29,4 @@ class ProfileSettingsForm(forms.ModelForm):
 class BookForm(forms.ModelForm):
     class Meta:
         model = Book
-        fields = ['title', 'author', 'isbn', 'subject', 'publication_year', 'description']
-
+        fields = ['title', 'author', 'isbn', 'subject', 'publication_year', 'description','book_picture']
