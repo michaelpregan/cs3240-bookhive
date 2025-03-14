@@ -15,6 +15,8 @@ class UserProfile(models.Model):
         PATRON = "patron"
     user_type = models.CharField(max_length=10, choices=UserType.choices, default=UserType.PATRON)
 
+    profile_picture = models.ImageField(upload_to='profile_pictures/', null=True, blank=True)
+
 class Book(models.Model):
     owner = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     title = models.CharField(max_length=255)

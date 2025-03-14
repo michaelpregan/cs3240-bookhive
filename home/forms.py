@@ -5,7 +5,7 @@ from .models import Book
 class ProfileSettingsForm(forms.ModelForm):
     class Meta:
         model = UserProfile
-        fields = ['first_name', 'last_name', 'age', 'location', 'university', 'user_type']
+        fields = ['first_name', 'last_name', 'age', 'location', 'university', 'user_type', 'profile_picture']
         widgets = {
             'first_name': forms.TextInput(attrs={'class': 'form-control'}),
             'last_name': forms.TextInput(attrs={'class': 'form-control'}),
@@ -25,8 +25,9 @@ class ProfileSettingsForm(forms.ModelForm):
         if commit:
             profile.save()
         return profile
-    
+
 class BookForm(forms.ModelForm):
     class Meta:
         model = Book
         fields = ['title', 'author', 'isbn', 'subject', 'publication_year', 'description']
+
