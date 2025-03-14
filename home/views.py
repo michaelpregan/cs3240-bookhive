@@ -19,6 +19,8 @@ def home(request):
 
     return render(request, "home/home.html")
 
+def learn_more(request):
+    return render(request, 'learn_more.html')
 
 @login_required
 def patron_view(request):

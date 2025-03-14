@@ -8,4 +8,5 @@ urlpatterns = [
     path("librarian-view/", librarian_view, name="librarian_view"),
     path("patron-view/", patron_view, name="patron_view"),
     path('add-book/', views.add_book, name='add_book'),
+    path('learn-more/', views.learn_more, name='learn_more'),
 ]
