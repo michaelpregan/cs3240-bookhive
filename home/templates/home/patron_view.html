@@ -6,7 +6,8 @@
 
 {% block content %}
 <div class="text-center">
-  <h2>Hello Patron {{ user.first_name }}!</h2>
+  <h2>Hello {{ user.userprofile.user_type }} {{ user.first_name }}!</h2>
+<p class="lead">*You are in patron view*</p>
   <p class="lead">Search and borrow textbooks available in your area.</p>
   <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
     {% for book in books %}
