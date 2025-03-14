@@ -7,6 +7,11 @@
 {% block content %}
 <div class="text-center">
   <h2>Hello {{ user.userprofile.user_type }} {{ user.first_name }}!</h2>
+    {% if user.userprofile.profile_picture %}
+    <img src="{{ user.userprofile.profile_picture.url }}" alt="Profile Picture" width="150">
+    {% else %}
+        <p>No profile picture uploaded.</p>
+    {% endif %}
 <p class="lead">*You are in patron view*</p>
   <p class="lead">Search and borrow textbooks available in your area.</p>
   <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
