@@ -13,6 +13,7 @@
     {% else %}
         <p>No book picture uploaded.</p>
     {% endif %}
-
-  <a href="{% url 'librarian_view' %}" class="btn btn-secondary">Back to List</a>
+    <div>
+        <a href="{% url 'librarian_view' %}" class="btn btn-secondary">Back to List</a>  
+    </div>
 {% endblock content %}
