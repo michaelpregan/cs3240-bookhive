@@ -21,5 +21,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("home.urls")),
     path("accounts/", include("allauth.urls")),
-    path("googlelogin", include("googlelogin.urls"))
+    path("googlelogin", include("googlelogin.urls")),
+    path('browse/', include('browse.urls')),
 ]
