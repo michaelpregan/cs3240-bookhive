@@ -184,8 +184,5 @@ if os.getenv("GITHUB_ACTIONS") != "true":
     MEDIA_ROOT = None
 else:
     DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": ":memory:",  # Use in-memory database
-        }
+        "default": dj_database_url.config(default="postgres://test_user:test_password@localhost:5432/test_db")
     }
