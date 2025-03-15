@@ -9,4 +9,5 @@ urlpatterns = [
     path("patron-view/", patron_view, name="patron_view"),
     path('add-book/', views.add_book, name='add_book'),
     path('learn-more/', views.learn_more, name='learn_more'),
+    path("book/<int:book_id>/", views.book_detail, name="book_detail"),
 ]

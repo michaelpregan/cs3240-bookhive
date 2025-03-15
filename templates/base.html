@@ -73,9 +73,11 @@
               <li class="nav-item">
                 <a class="nav-link" href="{% url 'profile_settings' %}">Profile Settings</a>
               </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'librarian_view' %}">Manage My Books</a>
+              </li>
             {% else %}
               <li class="nav-item">
-                <!-- Change next= if you want to control redirect after login -->
                 <a class="nav-link" href="{% provider_login_url 'google' %}?next=/">
                   Log In or Sign Up
                 </a>

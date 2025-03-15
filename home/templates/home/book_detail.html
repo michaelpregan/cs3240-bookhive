@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }}{% endblock title %}
+
+{% block content %}
+  <h2>{{ book.title }}</h2>
+  <p><strong>Author:</strong> {{ book.author }}</p>
+  <p><strong>ISBN:</strong> {{ book.isbn }}</p>
+  <p><strong>Subject:</strong> {{ book.subject }}</p>
+  <p><strong>Publication Year:</strong> {{ book.publication_year }}</p>
+  <p><strong>Description:</strong> {{ book.description }}</p>
+    {% if book.book_picture %}
+    <img src="{{ book.book_picture.url }}" alt="Book Picture" width="150">
+    {% else %}
+        <p>No book picture uploaded.</p>
+    {% endif %}
+    <div>
+        <a href="{% url 'librarian_view' %}" class="btn btn-secondary">Back to List</a>  
+    </div>
+{% endblock content %}

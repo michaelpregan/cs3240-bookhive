@@ -15,16 +15,19 @@ class UserProfile(models.Model):
         PATRON = "patron"
     user_type = models.CharField(max_length=10, choices=UserType.choices, default=UserType.PATRON)
 
+    profile_picture = models.ImageField(upload_to='profile_pictures/', null=True, blank=True)
+
 class Book(models.Model):
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     title = models.CharField(max_length=255)
     author = models.CharField(max_length=255)
     isbn = models.CharField(max_length=13, blank=True, null=True)
     subject = models.CharField(max_length=100, blank=True, null=True)
     publication_year = models.IntegerField(blank=True, null=True)
     description = models.TextField(blank=True, null=True)
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    book_picture = models.ImageField(upload_to='book_pictures/', null=True, blank=True)
 
 
     def __str__(self):
         # return self.user.username
-        return self.owner.username
+        return self.title
