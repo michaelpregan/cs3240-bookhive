@@ -184,5 +184,12 @@ if os.getenv("GITHUB_ACTIONS") != "true":
     MEDIA_ROOT = None
 else:
     DATABASES = {
-        "default": dj_database_url.config(default="postgres://test_user:test_password@localhost:5432/test_db")
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': 'postgres',
+            'USER': 'postgres',
+            'PASSWORD': 'postgres',
+            'HOST': 'localhost',
+            'PORT': 5432,
+        }
     }

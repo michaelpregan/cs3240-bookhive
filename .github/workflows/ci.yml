@@ -13,19 +13,14 @@ jobs:
     runs-on: ubuntu-latest
 
     services:
-      postgres:
-        image: postgres:13
+      db:
+        image: postgres
         env:
-          POSTGRES_DB: test_db
-          POSTGRES_USER: test_user
-          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U test_user"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
 
     env:
       DATABASE_URL: "postgres://test_user:test_password@localhost:5432/test_db"
@@ -43,11 +38,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-
-      - name: Set up PostgreSQL role
-        run: |
-          sudo -u postgres psql -c "CREATE ROLE test_user WITH SUPERUSER LOGIN PASSWORD 'test_password';"
-          sudo -u postgres psql -c "ALTER DATABASE test_db OWNER TO test_user;"
 
       - name: Run migrations
         run: python manage.py migrate
