@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <h2>{{ book.title }}</h2>
+    <p>Author: {{ book.author }}</p>
+    <p>Category: {{ book.category }}</p>
+    <img src="{{ book.cover_image_url|default:'default_book.jpg' }}" alt="{{ book.title }}">
+</div>
+{% endblock %}
