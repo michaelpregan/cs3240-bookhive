@@ -44,6 +44,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Set up PostgreSQL role
+        run: |
+          sudo -u postgres psql -c "CREATE ROLE test_user WITH SUPERUSER LOGIN PASSWORD 'test_password';"
+          sudo -u postgres psql -c "ALTER DATABASE test_db OWNER TO test_user;"
+
       - name: Run migrations
         run: python manage.py migrate
 
