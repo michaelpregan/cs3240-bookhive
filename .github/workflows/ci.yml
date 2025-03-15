@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - lib-view
+      - main
   pull_request:
     branches:
       - lib-view
+      - main
 
 jobs:
   test:
