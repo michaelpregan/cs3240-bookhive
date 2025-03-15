@@ -77,29 +77,11 @@ def profile_settings(request):
         form = ProfileSettingsForm(request.POST, request.FILES, instance=user_profile)
         if form.is_valid():
             profile = form.save(commit=False)
-            if profile.profile_picture:
+            if "profile_picture" in request.FILES:
                 uploaded_file = request.FILES["profile_picture"]
-                content_type = uploaded_file.content_type
-
-                s3 = boto3.client(
-                    's3',
-                    aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
-                    aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
-                    region_name=settings.AWS_S3_REGION_NAME
-                )
-
-                file_name = f"{profile.user.id}/{profile.profile_picture.name}"
-                file_content = uploaded_file.read()
-
-                s3.put_object(
-                    Bucket=settings.AWS_STORAGE_BUCKET_NAME,
-                    Key=file_name,
-                    Body=file_content,
-                    ContentType=content_type
-                )
-
-                profile.profile_picture.name = file_name
-                profile.save()
+                uploaded_file.seek(0)
+                profile.profile_picture = uploaded_file
+            profile.save()
 
             return redirect("home")
 
