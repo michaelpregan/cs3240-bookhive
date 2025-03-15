@@ -28,7 +28,12 @@ def home(request):
     if request.user.is_authenticated:
         if not hasattr(request.user, 'userprofile'):
             return redirect('profile_settings')
-        return redirect('patron_view')
+
+        if request.user.userprofile.user_type == "librarian":
+            return redirect('librarian_view')
+        elif request.user.userprofile.user_type == "patron":
+            return redirect('patron_view')
+
     return render(request, "home/home.html")
 
 def learn_more(request):

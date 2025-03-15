@@ -16,6 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from browse.views import book_detail
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -23,4 +24,5 @@ urlpatterns = [
     path("accounts/", include("allauth.urls")),
     path("googlelogin", include("googlelogin.urls")),
     path('browse/', include('browse.urls')),
+    path("book/<int:book_id>/", book_detail, name="book_detail"),
 ]
