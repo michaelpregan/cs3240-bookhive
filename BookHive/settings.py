@@ -181,3 +181,8 @@ STORAGES = {
 AWS_S3_CUSTOM_DOMAIN = f"{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com"
 MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/media/"
 MEDIA_ROOT = None
+
+if os.getenv("GITHUB_ACTIONS") == "true":
+    AWS_ACCESS_KEY_ID = None
+    AWS_SECRET_ACCESS_KEY = None
+    AWS_STORAGE_BUCKET_NAME = None
