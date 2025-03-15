@@ -2,12 +2,14 @@ name: Django CI
 
 on:
   push:
-    branches: [ $default-branch ]
+    branches:
+      - lib-view
   pull_request:
-    branches: [ $default-branch ]
+    branches:
+      - lib-view
 
 jobs:
-  build:
+  test:
 
     runs-on: ubuntu-latest
     strategy:
