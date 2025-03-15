@@ -99,6 +99,10 @@ def add_book(request):
         form = BookForm(request.POST, request.FILES)
         if form.is_valid():
             book = form.save(commit=False)
+            if "book_picture" in request.FILES:
+                uploaded_file = request.FILES["book_picture"]
+                uploaded_file.seek(0)
+                book.book_picture = uploaded_file
             book.owner = request.user 
             form.save()
             return redirect('librarian_view')  
