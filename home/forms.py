@@ -1,6 +1,5 @@
 from django import forms
-from .models import UserProfile
-from .models import Book
+from .models import Book, Collection, UserProfile
 
 class ProfileSettingsForm(forms.ModelForm):
     class Meta:
@@ -30,3 +29,8 @@ class BookForm(forms.ModelForm):
     class Meta:
         model = Book
         fields = ['title', 'author', 'isbn', 'subject', 'publication_year', 'description','book_picture']
+
+class CollectionForm(forms.ModelForm):
+    class Meta:
+        model = Collection
+        fields = ['title', 'description', 'collection_type', 'books', 'authorized_users']

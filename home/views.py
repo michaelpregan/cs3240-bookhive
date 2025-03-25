@@ -1,10 +1,13 @@
+from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.urls import reverse_lazy
+from django.views.generic import ListView, DetailView, CreateView
 
 from BookHive import settings
-from .forms import ProfileSettingsForm
-from .models import UserProfile
+from .forms import ProfileSettingsForm, CollectionForm
+from .models import UserProfile, Collection
 from .forms import BookForm
 from .models import Book
 import boto3
@@ -129,3 +132,39 @@ def book_detail(request, book_id):
         return redirect('patron_view')
     
     return render(request, 'home/book_detail.html', {'book': book})
+
+class CollectionListView(ListView):
+    model = Collection
+    template_name = 'collections/collection_list.html'
+    context_object_name = 'collections'
+
+    def get_queryset(self):
+        user = self.request.user
+        # If the user is authenticated, show:
+        # - Public collections
+        # - Collections the user created
+        # - Collections the user is authorized for.
+        if user.is_authenticated:
+            return Collection.objects.filter(
+                Q(collection_type=Collection.CollectionType.PUBLIC) |
+                Q(owner=user) |
+                Q(authorized_users=user)
+            ).distinct()
+        # If not logged in, only public collections are shown.
+        return Collection.objects.filter(collection_type=Collection.CollectionType.PUBLIC)
+
+class CollectionDetailView(DetailView):
+    model = Collection
+    template_name = 'collections/collection_detail.html'
+    context_object_name = 'collection'
+
+class CollectionCreateView(CreateView):
+    model = Collection
+    form_class = CollectionForm
+    template_name = 'collections/collection_form.html'
+    success_url = reverse_lazy('collection-list')
+
+    def form_valid(self, form):
+        # Automatically set the current user as the owner.
+        form.instance.owner = self.request.user
+        return super().form_valid(form)

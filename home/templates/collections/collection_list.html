@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Collections</h1>
+  <ul>
+    {% for collection in collections %}
+      <li>
+        <a href="{% url 'collection-detail' collection.pk %}">{{ collection.title }}</a>
+      </li>
+    {% empty %}
+      <li>No collections available.</li>
+    {% endfor %}
+  </ul>
+  {% if user.is_authenticated %}
+    <a href="{% url 'collection-create' %}">Add a New Collection</a>
+  {% endif %}
+{% endblock %}
