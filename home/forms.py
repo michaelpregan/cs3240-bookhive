@@ -1,6 +1,6 @@
 from django import forms
 from .models import UserProfile
-from .models import Book
+from .models import Book, Collection
 
 class ProfileSettingsForm(forms.ModelForm):
     class Meta:
@@ -30,3 +30,22 @@ class BookForm(forms.ModelForm):
     class Meta:
         model = Book
         fields = ['title', 'author', 'isbn', 'subject', 'publication_year', 'description','book_picture']
+
+
+class CollectionForm(forms.ModelForm):
+    class Meta:
+        model = Collection
+        fields = ['title', 'description', 'items', 'is_public']
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'class': 'form-control'}),
+            'items': forms.CheckboxSelectMultiple(),
+            'is_public': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+        if user:
+            # Limit items to the librarian's own books
+            self.fields['items'].queryset = Book.objects.filter(owner=user)

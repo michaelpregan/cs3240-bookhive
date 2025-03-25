@@ -31,3 +31,14 @@ class Book(models.Model):
     def __str__(self):
         # return self.user.username
         return self.title
+    
+
+class Collection(models.Model):
+    creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='collections')
+    title = models.CharField(max_length=255)
+    description = models.TextField(blank=True, null=True)
+    items = models.ManyToManyField(Book, blank=True, related_name='collections')
+    is_public = models.BooleanField(default=True)  # Public by default; librarians can set private
+
+    def __str__(self):
+        return self.title

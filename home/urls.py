@@ -1,13 +1,23 @@
 from django.urls import path
-from .views import home, profile_settings, librarian_view, patron_view
-from . import views
+from .views import (
+    home, profile_settings, librarian_view, patron_view, 
+    add_book, add_collection, book_detail, 
+    edit_book, delete_book, edit_collection, delete_collection,
+    learn_more, collection_detail  # Add these imports
+)
 
 urlpatterns = [
-    path("", home, name="home"),  # Root URL will show "Hello, World!"
-    path("profile-settings/", profile_settings, name="profile_settings"),
-    path("librarian-view/", librarian_view, name="librarian_view"),
-    path("patron-view/", patron_view, name="patron_view"),
-    path('add-book/', views.add_book, name='add_book'),
-    path('learn-more/', views.learn_more, name='learn_more'),
-    path("book/<int:book_id>/", views.book_detail, name="book_detail"),
+    path('', home, name='home'),
+    path('profile-settings/', profile_settings, name='profile_settings'),
+    path('librarian/', librarian_view, name='librarian_view'),
+    path('patron/', patron_view, name='patron_view'),
+    path('add-book/', add_book, name='add_book'),
+    path('add-collection/', add_collection, name='add_collection'),
+    path('book/<int:book_id>/', book_detail, name='book_detail'),
+    path('edit-book/<int:book_id>/', edit_book, name='edit_book'),
+    path('delete-book/<int:book_id>/', delete_book, name='delete_book'),
+    path('edit-collection/<int:collection_id>/', edit_collection, name='edit_collection'),
+    path('delete-collection/<int:collection_id>/', delete_collection, name='delete_collection'),
+    path('learn-more/', learn_more, name='learn_more'),
+    path('collection/<int:collection_id>/', collection_detail, name='collection_detail'),  # New route
 ]

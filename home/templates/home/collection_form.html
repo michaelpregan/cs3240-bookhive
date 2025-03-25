@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if form.instance.pk %}Edit Collection{% else %}Add Collection{% endif %}{% endblock title %}
+
+{% block content %}
+  <h1>{% if form.instance.pk %}Edit Collection{% else %}Add a New Collection{% endif %}</h1>
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save Collection</button>
+  </form>
+{% endblock content %}

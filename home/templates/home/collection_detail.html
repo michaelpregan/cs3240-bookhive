@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Collection: {{ collection.title }}{% endblock title %}
+
+{% block content %}
+<div class="text-center">
+  <h1>{{ collection.title }}</h1>
+  <p><strong>Description:</strong> {{ collection.description }}</p>
+  <p><strong>Visibility:</strong> {% if collection.is_public %}Public{% else %}Private{% endif %}</p>
+  <p><strong>Created by:</strong> {{ collection.creator.username }}</p>
+  
+  <h3>Items in this Collection</h3>
+  {% if collection.items.exists %}
+    <ul class="list-group">
+      {% for book in collection.items.all %}
+        <li class="list-group-item">
+          <a href="{% url 'book_detail' book.id %}">{{ book.title }}</a> by {{ book.author }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No items in this collection yet.</p>
+  {% endif %}
+  
+  <a href="{% url 'librarian_view' %}" class="btn btn-secondary mt-3">Back to Librarian View</a>
+</div>
+{% endblock content %}

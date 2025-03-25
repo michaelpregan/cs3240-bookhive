@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Add Book{% endblock title %}
+{% block title %}{% if form.instance.pk %}Edit Book{% else %}Add Book{% endif %}{% endblock title %}
 
 {% block content %}
-  <h1>Add a New Book</h1>
+  <h1>{% if form.instance.pk %}Edit Book{% else %}Add a New Book{% endif %}</h1>
   <form method="POST" enctype="multipart/form-data">
       {% csrf_token %}
       {{ form.as_p }}
