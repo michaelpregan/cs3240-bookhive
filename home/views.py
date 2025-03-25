@@ -24,9 +24,16 @@ def learn_more(request):
 
 @login_required
 def patron_view(request):
-    patron_location = request.user.userprofile.location
-    books = Book.objects.filter(owner__userprofile__location=patron_location)
-    return render(request, "home/patron_view.html", {"books": books})
+    if request.user.userprofile.user_type != "patron":
+        return redirect('home')
+
+    books = Book.objects.filter(owner=request.user)
+    collections = Collection.objects.filter(creator=request.user)
+
+    return render(request, 'home/patron_view.html', {
+        'books': books,
+        'collections': collections,
+    })
 
 @login_required
 def librarian_view(request):
@@ -62,7 +69,7 @@ def profile_settings(request):
 
 @login_required
 def add_book(request):
-    if request.user.userprofile.user_type != "librarian":
+    if request.user.userprofile.user_type not in ["librarian", "patron"]:
         return redirect('home')
     
     if request.method == 'POST':
@@ -75,7 +82,7 @@ def add_book(request):
                 book.book_picture = uploaded_file
             book.owner = request.user 
             form.save()
-            return redirect('librarian_view')  
+            return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')  
     else:
         form = BookForm()
     
@@ -93,7 +100,7 @@ def edit_book(request, book_id):
                 uploaded_file.seek(0)
                 book.book_picture = uploaded_file
             book.save()
-            return redirect('librarian_view')
+            return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     else:
         form = BookForm(instance=book)
     return render(request, 'home/book_form.html', {'form': form})
@@ -103,12 +110,12 @@ def delete_book(request, book_id):
     book = get_object_or_404(Book, pk=book_id, owner=request.user)
     if request.method == 'POST':
         book.delete()
-        return redirect('librarian_view')
-    return redirect('librarian_view')
+        return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
+    return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
 
 @login_required
 def add_collection(request):
-    if request.user.userprofile.user_type != "librarian":
+    if request.user.userprofile.user_type not in ["librarian", "patron"]:
         return redirect('home')
     
     if request.method == 'POST':
@@ -118,7 +125,7 @@ def add_collection(request):
             collection.creator = request.user
             collection.save()
             form.save_m2m()
-            return redirect('librarian_view')
+            return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     else:
         form = CollectionForm(user=request.user)
     
@@ -133,7 +140,7 @@ def edit_collection(request, collection_id):
             collection = form.save(commit=False)
             collection.save()
             form.save_m2m()
-            return redirect('librarian_view')
+            return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     else:
         form = CollectionForm(instance=collection, user=request.user)
     return render(request, 'home/collection_form.html', {'form': form})
@@ -143,17 +150,19 @@ def delete_collection(request, collection_id):
     collection = get_object_or_404(Collection, pk=collection_id, creator=request.user)
     if request.method == 'POST':
         collection.delete()
-        return redirect('librarian_view')
-    return redirect('librarian_view')
+        return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
+    return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
 
 @login_required
 def book_detail(request, book_id):
     book = get_object_or_404(Book, pk=book_id)
     if request.user.userprofile.user_type == "patron" and book.owner != request.user:
-        return redirect('patron_view')
+        return render(request, 'home/book_detail.html', {'book': book})
     return render(request, 'home/book_detail.html', {'book': book})
 
 @login_required
 def collection_detail(request, collection_id):
-    collection = get_object_or_404(Collection, pk=collection_id, creator=request.user)
+    collection = get_object_or_404(Collection, pk=collection_id)
+    if request.user.userprofile.user_type == "patron" and not collection.is_public:
+        return redirect('patron_view')
     return render(request, 'home/collection_detail.html', {'collection': collection})

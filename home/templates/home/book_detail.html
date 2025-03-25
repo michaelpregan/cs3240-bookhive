@@ -1,19 +1,26 @@
 {% extends 'base.html' %}
-{% block title %}{{ book.title }}{% endblock title %}
+{% load static %}
+
+{% block title %}Book: {{ book.title }}{% endblock title %}
 
 {% block content %}
-  <h2>{{ book.title }}</h2>
+<div class="text-center">
+  <h1>{{ book.title }}</h1>
   <p><strong>Author:</strong> {{ book.author }}</p>
-  <p><strong>ISBN:</strong> {{ book.isbn }}</p>
-  <p><strong>Subject:</strong> {{ book.subject }}</p>
-  <p><strong>Publication Year:</strong> {{ book.publication_year }}</p>
-  <p><strong>Description:</strong> {{ book.description }}</p>
-    {% if book.book_picture %}
-    <img src="{{ book.book_picture.url }}" alt="Book Picture" width="150">
-    {% else %}
-        <p>No book picture uploaded.</p>
-    {% endif %}
-    <div>
-        <a href="{% url 'librarian_view' %}" class="btn btn-secondary">Back to List</a>  
-    </div>
+  <p><strong>ISBN:</strong> {{ book.isbn|default:"N/A" }}</p>
+  <p><strong>Subject:</strong> {{ book.subject|default:"N/A" }}</p>
+  <p><strong>Publication Year:</strong> {{ book.publication_year|default:"N/A" }}</p>
+  <p><strong>Description:</strong> {{ book.description|default:"No description available" }}</p>
+  {% if book.book_picture %}
+    <img src="{{ book.book_picture.url }}" alt="{{ book.title }}" width="200">
+  {% endif %}
+  <p><strong>Owner:</strong> {{ book.owner.username }}</p>
+  
+  {% if user.userprofile.user_type == 'patron' %}
+    {% url 'patron_view' as back_url %}
+  {% else %}
+    {% url 'librarian_view' as back_url %}
+  {% endif %}
+  <a href="{{ back_url }}" class="btn btn-secondary mt-3">Back</a>
+</div>
 {% endblock content %}
