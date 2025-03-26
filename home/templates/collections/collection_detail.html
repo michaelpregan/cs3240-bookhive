@@ -2,8 +2,10 @@
 
 {% block content %}
   <h1>{{ collection.title }}</h1>
-  <p>{{ collection.description }}</p>
-  
+  <h5>Creator: {{ collection.owner }}</h5>
+  <h5>Visibility: {{ collection.collection_type }}</h5>
+  <p>{{ collection.description }}</p>  
+    
   <h2>Books in this collection:</h2>
   <ul>
     {% for book in collection.books.all %}

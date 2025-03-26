@@ -34,3 +34,9 @@ class CollectionForm(forms.ModelForm):
     class Meta:
         model = Collection
         fields = ['title', 'description', 'collection_type', 'books', 'authorized_users']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        collection_type = self.data.get('collection_type') or (self.instance and self.instance.collection_type)
+        if collection_type == 'public':
+            self.fields.pop('authorized_users', None)
