@@ -11,12 +11,10 @@ def home(request):
     if request.user.is_authenticated:
         if not hasattr(request.user, 'userprofile'):
             return redirect('profile_settings')
-
         if request.user.userprofile.user_type == "librarian":
             return redirect('librarian_view')
         elif request.user.userprofile.user_type == "patron":
             return redirect('patron_view')
-
     return render(request, "home/home.html")
 
 def learn_more(request):
@@ -26,10 +24,8 @@ def learn_more(request):
 def patron_view(request):
     if request.user.userprofile.user_type != "patron":
         return redirect('home')
-
     books = Book.objects.filter(owner=request.user)
     collections = Collection.objects.filter(creator=request.user)
-
     return render(request, 'home/patron_view.html', {
         'books': books,
         'collections': collections,
@@ -39,10 +35,8 @@ def patron_view(request):
 def librarian_view(request):
     if request.user.userprofile.user_type != "librarian":
         return redirect('home')
-
     books = Book.objects.filter(owner=request.user)
     collections = Collection.objects.filter(creator=request.user)
-
     return render(request, 'home/librarian_view.html', {
         'books': books,
         'collections': collections,
@@ -51,7 +45,6 @@ def librarian_view(request):
 @login_required
 def profile_settings(request):
     user_profile, created = UserProfile.objects.get_or_create(user=request.user)
-
     if request.method == "POST":
         form = ProfileSettingsForm(request.POST, request.FILES, instance=user_profile)
         if form.is_valid():
@@ -64,14 +57,12 @@ def profile_settings(request):
             return redirect("home")
     else:
         form = ProfileSettingsForm(instance=user_profile)
-
     return render(request, "home/profile_settings.html", {"form": form})
 
 @login_required
 def add_book(request):
     if request.user.userprofile.user_type not in ["librarian", "patron"]:
         return redirect('home')
-    
     if request.method == 'POST':
         form = BookForm(request.POST, request.FILES)
         if form.is_valid():
@@ -85,7 +76,6 @@ def add_book(request):
             return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')  
     else:
         form = BookForm()
-    
     return render(request, 'home/book_form.html', {'form': form})
 
 @login_required
@@ -118,31 +108,74 @@ def add_collection(request):
     if request.user.userprofile.user_type not in ["librarian", "patron"]:
         return redirect('home')
     
+    # Get books not in any private collection
+    restricted_books = Book.objects.filter(collections__is_public=False).distinct()
+    available_books = Book.objects.exclude(id__in=restricted_books)
+    
     if request.method == 'POST':
         form = CollectionForm(request.POST, user=request.user)
         if form.is_valid():
             collection = form.save(commit=False)
             collection.creator = request.user
+            # Force patron collections to be public
+            if request.user.userprofile.user_type == "patron":
+                collection.is_public = True
+            # Validate selected items
+            selected_items = form.cleaned_data['items']
+            for item in selected_items:
+                private_collections = Collection.objects.filter(items=item, is_public=False)
+                if private_collections.exists():
+                    return render(request, 'home/collection_form.html', {
+                        'form': form,
+                        'error': f"Item '{item.title}' is already in a private collection and cannot be added."
+                    })
             collection.save()
             form.save_m2m()
             return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     else:
         form = CollectionForm(user=request.user)
+        # Restrict items field to available books
+        form.fields['items'].queryset = available_books
+        # Hide is_public for patrons
+        if request.user.userprofile.user_type == "patron":
+            del form.fields['is_public']
     
     return render(request, 'home/collection_form.html', {'form': form})
 
 @login_required
 def edit_collection(request, collection_id):
     collection = get_object_or_404(Collection, pk=collection_id, creator=request.user)
+    
+    # Get books not in any private collection, except this one if it's private
+    restricted_books = Book.objects.filter(collections__is_public=False).exclude(collections__id=collection.id).distinct()
+    available_books = Book.objects.exclude(id__in=restricted_books)
+    
     if request.method == 'POST':
         form = CollectionForm(request.POST, instance=collection, user=request.user)
         if form.is_valid():
-            collection = form.save(commit=False)
-            collection.save()
+            updated_collection = form.save(commit=False)
+            # Force patron collections to be public
+            if request.user.userprofile.user_type == "patron":
+                updated_collection.is_public = True
+            # Validate selected items
+            selected_items = form.cleaned_data['items']
+            for item in selected_items:
+                private_collections = Collection.objects.filter(items=item, is_public=False).exclude(id=collection.id)
+                if private_collections.exists():
+                    return render(request, 'home/collection_form.html', {
+                        'form': form,
+                        'error': f"Item '{item.title}' is already in another private collection."
+                    })
+            updated_collection.save()
             form.save_m2m()
             return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     else:
         form = CollectionForm(instance=collection, user=request.user)
+        # Restrict items field to available books
+        form.fields['items'].queryset = available_books
+        # Hide is_public for patrons
+        if request.user.userprofile.user_type == "patron":
+            del form.fields['is_public']
     return render(request, 'home/collection_form.html', {'form': form})
 
 @login_required

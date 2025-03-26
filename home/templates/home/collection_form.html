@@ -1,13 +1,24 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{% if form.instance.pk %}Edit Collection{% else %}Add Collection{% endif %}{% endblock title %}
+{% block title %}{% if form.instance.pk %}Edit{% else %}Add{% endif %} Collection{% endblock title %}
 
 {% block content %}
-  <h1>{% if form.instance.pk %}Edit Collection{% else %}Add a New Collection{% endif %}</h1>
+<div class="text-center">
+  <h1>{% if form.instance.pk %}Edit{% else %}Add{% endif %} Collection</h1>
+  {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+  {% endif %}
   <form method="POST" enctype="multipart/form-data">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">Save Collection</button>
+    <button type="submit" class="btn btn-primary">Save</button>
+    {% if user.userprofile.user_type == 'patron' %}
+      {% url 'patron_view' as back_url %}
+    {% else %}
+      {% url 'librarian_view' as back_url %}
+    {% endif %}
+    <a href="{{ back_url }}" class="btn btn-secondary">Cancel</a>
   </form>
+</div>
 {% endblock content %}
