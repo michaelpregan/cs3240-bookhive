@@ -73,9 +73,15 @@
               <li class="nav-item">
                 <a class="nav-link" href="{% url 'profile_settings' %}">Profile Settings</a>
               </li>
-              <li class="nav-item">
-                <a class="nav-link" href="{% url 'librarian_view' %}">Manage My Books</a>
-              </li>
+              {% if user.userprofile.user_type == 'librarian' %}
+                <li class="nav-item">
+                  <a class="nav-link" href="{% url 'librarian_view' %}">Manage My Account</a>
+                </li>
+              {% elif user.userprofile.user_type == 'patron' %}
+                <li class="nav-item">
+                  <a class="nav-link" href="{% url 'patron_view' %}">Manage My Account</a>
+                </li>
+              {% endif %}
             {% else %}
               <li class="nav-item">
                 <a class="nav-link" href="{% provider_login_url 'google' %}?next=/">
