@@ -9,7 +9,13 @@
   <p><strong>Description:</strong> {{ collection.description }}</p>
   <p><strong>Visibility:</strong> {% if collection.is_public %}Public{% else %}Private{% endif %}</p>
   {% if not collection.is_public %}
-    <p><strong>Visible to:</strong> {{ collection.creator.username }} (creator) and all librarians</p>
+    <p><strong>Visible to all librarians, and:</strong>
+    {% for user in collection.authorized_users.all %}
+      {{ user.username }}{% if not forloop.last %}, {% endif %}
+    {% empty %}
+      No authorized users.
+    {% endfor %}
+    </p>
   {% endif %}
   <p><strong>Created by:</strong> {{ collection.creator.username }}</p>
   

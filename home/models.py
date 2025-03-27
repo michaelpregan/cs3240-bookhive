@@ -39,6 +39,8 @@ class Collection(models.Model):
     description = models.TextField(blank=True, null=True)
     items = models.ManyToManyField(Book, blank=True, related_name='collections')
     is_public = models.BooleanField(default=True)  # Public by default; librarians can set private
+    authorized_users = models.ManyToManyField(User, blank=True, related_name='authorized_collections')
 
     def __str__(self):
         return self.title
+

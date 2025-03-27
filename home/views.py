@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 
 from BookHive import settings
-from .forms import ProfileSettingsForm, BookForm, CollectionForm
+from .forms import ProfileSettingsForm, BookForm, CollectionForm, AuthorizedUsersForm
 from .models import UserProfile, Book, Collection
 import boto3
 
@@ -131,6 +131,8 @@ def add_collection(request):
                     })
             collection.save()
             form.save_m2m()
+            if not collection.is_public:
+                return redirect('add_authorized_users', collection_id=collection.id)
             return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     else:
         form = CollectionForm(user=request.user)
@@ -168,6 +170,8 @@ def edit_collection(request, collection_id):
                     })
             updated_collection.save()
             form.save_m2m()
+            if not collection.is_public:
+                return redirect('add_authorized_users', collection_id=collection.id)
             return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     else:
         form = CollectionForm(instance=collection, user=request.user)
@@ -199,3 +203,23 @@ def collection_detail(request, collection_id):
     if request.user.userprofile.user_type == "patron" and not collection.is_public:
         return redirect('patron_view')
     return render(request, 'home/collection_detail.html', {'collection': collection})
+
+@login_required
+def add_authorized_users(request, collection_id):
+    collection = get_object_or_404(Collection, id=collection_id, creator=request.user)
+
+    if collection.is_public:
+        return redirect('home')
+
+    if request.method == 'POST':
+        form = AuthorizedUsersForm(request.POST, instance=collection)
+        if form.is_valid():
+            form.save()
+            return redirect('home')
+    else:
+        form = AuthorizedUsersForm(instance=collection)
+
+    return render(request, 'home/add_authorized_users.html', {
+        'form': form,
+        'collection': collection
+    })

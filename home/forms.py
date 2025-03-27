@@ -49,3 +49,8 @@ class CollectionForm(forms.ModelForm):
         if user:
             # Limit items to the librarian's own books
             self.fields['items'].queryset = Book.objects.filter(owner=user)
+
+class AuthorizedUsersForm(forms.ModelForm):
+    class Meta:
+        model = Collection
+        fields = ['authorized_users']
