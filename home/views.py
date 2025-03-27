@@ -1,3 +1,4 @@
+from django.contrib.auth.models import User
 from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -26,9 +27,11 @@ def patron_view(request):
         return redirect('home')
     books = Book.objects.filter(owner=request.user)
     collections = Collection.objects.filter(creator=request.user)
+    authorized_collections = Collection.objects.filter(authorized_users=request.user)
     return render(request, 'home/patron_view.html', {
         'books': books,
         'collections': collections,
+        'authorized_collections': authorized_collections
     })
 
 @login_required
@@ -37,9 +40,11 @@ def librarian_view(request):
         return redirect('home')
     books = Book.objects.filter(owner=request.user)
     collections = Collection.objects.filter(creator=request.user)
+    authorized_collections = Collection.objects.filter(authorized_users=request.user)
     return render(request, 'home/librarian_view.html', {
         'books': books,
         'collections': collections,
+        'authorized_collections': authorized_collections
     })
 
 @login_required
@@ -144,6 +149,8 @@ def add_collection(request):
             collection.save()
             form.save_m2m()
             if not collection.is_public:
+                librarians = User.objects.filter(userprofile__user_type='librarian').values_list('id', flat=True)
+                collection.authorized_users.set(librarians)
                 return redirect('add_authorized_users', collection_id=collection.id)
             return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     else:
@@ -183,6 +190,8 @@ def edit_collection(request, collection_id):
             updated_collection.save()
             form.save_m2m()
             if not collection.is_public:
+                librarians = User.objects.filter(userprofile__user_type='librarian').values_list('id', flat=True)
+                collection.authorized_users.set(librarians)
                 return redirect('add_authorized_users', collection_id=collection.id)
             return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     else:
@@ -212,8 +221,12 @@ def book_detail(request, book_id):
 @login_required
 def collection_detail(request, collection_id):
     collection = get_object_or_404(Collection, pk=collection_id)
-    if request.user.userprofile.user_type == "patron" and not collection.is_public:
-        return redirect('patron_view')
+
+    if not collection.is_public:
+        if (request.user != collection.creator and
+            request.user not in collection.authorized_users.all() and
+            request.user.userprofile.user_type != "librarian"):
+            return redirect('patron_view')
     return render(request, 'home/collection_detail.html', {'collection': collection})
 
 @login_required

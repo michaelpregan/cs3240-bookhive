@@ -43,5 +43,28 @@
       </div>
     {% endfor %}
   </div>
+
+  <h3>Authorized Collections</h3>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for collection in authorized_collections %}
+      <div class="col">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title">{{ collection.title }}</h5>
+            <p class="card-text">
+              Description: {{ collection.description|truncatewords:10 }}<br>
+              Visibility: {% if collection.is_public %}Public{% else %}Private{% endif %}<br>
+              Items: {{ collection.items.count }}
+            </p>
+            <a href="{% url 'collection_detail' collection.id %}" class="btn btn-primary">View Details</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col">
+        <p>No collections yet.</p>
+      </div>
+    {% endfor %}
+  </div>
 </div>
 {% endblock content %}
