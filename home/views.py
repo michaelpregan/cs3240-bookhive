@@ -73,6 +73,11 @@ def add_book(request):
                 book.book_picture = uploaded_file
             book.owner = request.user 
             form.save()
+
+            selected_collections = form.cleaned_data.get('collections')
+            for collection in selected_collections:
+                collection.items.add(book)
+
             return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')  
     else:
         form = BookForm()
@@ -90,6 +95,13 @@ def edit_book(request, book_id):
                 uploaded_file.seek(0)
                 book.book_picture = uploaded_file
             book.save()
+
+            for collection in Collection.objects.filter(items=book):
+                collection.items.remove(book)
+            selected_collections = form.cleaned_data.get('collections')
+            for collection in selected_collections:
+                collection.items.add(book)
+
             return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     else:
         form = BookForm(instance=book)
