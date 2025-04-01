@@ -203,6 +203,45 @@ def edit_collection(request, collection_id):
             del form.fields['is_public']
     return render(request, 'home/collection_form.html', {'form': form})
 
+
+from django.shortcuts import render, get_object_or_404, redirect
+from django.core.paginator import Paginator
+from django.contrib.auth.decorators import login_required
+from home.models import Book, UserProfile
+from django.contrib import messages
+
+@login_required
+def borrowed_books(request):
+    user_profile = request.user.userprofile
+    books_list = user_profile.borrowed_books.all()
+
+    # Apply pagination (like browse)
+    paginator = Paginator(books_list, 9)  # 9 books per page
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    # Handle return action
+    if request.method == 'POST':
+        book_id = request.POST.get('book_id')
+        book = get_object_or_404(Book, pk=book_id)
+        if book in user_profile.borrowed_books.all():
+            user_profile.borrowed_books.remove(book)
+            messages.success(request, f"You have returned '{book.title}'!")
+        else:
+            messages.warning(request, f"'{book.title}' was not in your borrowed list!")
+        return redirect('borrowed_books')
+
+    # Subjects for filter (optional, can remove if not needed)
+    subjects = Book.objects.exclude(subject__isnull=True).exclude(subject__exact='').values_list('subject', flat=True).distinct().order_by('subject')
+
+    context = {
+        'books': page_obj,
+        'pagination': page_obj,
+        'subjects': subjects,
+    }
+    return render(request, 'borrowed_books.html', context)
+
+
 @login_required
 def delete_collection(request, collection_id):
     collection = get_object_or_404(Collection, pk=collection_id, creator=request.user)

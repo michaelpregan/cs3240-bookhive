@@ -3,12 +3,15 @@ from .views import (
     home, profile_settings, librarian_view, patron_view, 
     add_book, add_collection, book_detail, 
     edit_book, delete_book, edit_collection, delete_collection,
-    learn_more, collection_detail, add_authorized_users  # Add these imports
+    learn_more, collection_detail, add_authorized_users, borrowed_books
 )
 
 urlpatterns = [
     path('', home, name='home'),
     path('profile-settings/', profile_settings, name='profile_settings'),
+
+    path('borrowed-books/', borrowed_books, name='borrowed_books'),
+
     path('librarian/', librarian_view, name='librarian_view'),
     path('patron/', patron_view, name='patron_view'),
     path('add-book/', add_book, name='add_book'),
