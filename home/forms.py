@@ -1,6 +1,7 @@
 from django import forms
 from .models import UserProfile
 from .models import Book, Collection
+from django.contrib.auth.models import User
 
 class ProfileSettingsForm(forms.ModelForm):
     class Meta:
@@ -60,3 +61,11 @@ class AuthorizedUsersForm(forms.ModelForm):
     class Meta:
         model = Collection
         fields = ['authorized_users']
+        widgets = {
+            'authorized_users': forms.CheckboxSelectMultiple
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['authorized_users'].queryset = User.objects.filter(userprofile__user_type='patron')
+        self.fields['authorized_users'].label_from_instance = lambda user: f"{user}"

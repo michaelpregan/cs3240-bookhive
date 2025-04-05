@@ -3,7 +3,7 @@
 
 {% block content %}
 <div class="container">
-    <h1>Add Authorized Users for Collection: {{ collection.title }}</h1>
+    <h1>Add Authorized Patron Users for Collection: {{ collection.title }}</h1>
     <form method="POST">
         {% csrf_token %}
         {{ form.as_p }}

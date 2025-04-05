@@ -16,7 +16,7 @@ class Book(models.Model):
     def __str__(self):
         # return self.user.username
         return self.title
-    
+
 
 class Collection(models.Model):
     creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='collections')
