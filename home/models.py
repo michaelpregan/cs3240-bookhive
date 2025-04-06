@@ -12,6 +12,11 @@ class Book(models.Model):
     description = models.TextField(blank=True, null=True)
     book_picture = models.ImageField(upload_to='book_pictures/', null=True, blank=True)
 
+    class BookStatus(models.TextChoices):
+        AVAILABLE = "available"
+        BORROWED = "borrowed"
+    book_status = models.CharField(max_length=9, choices=BookStatus.choices, default=BookStatus.AVAILABLE)
+
 
     def __str__(self):
         # return self.user.username

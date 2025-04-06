@@ -226,6 +226,8 @@ def borrowed_books(request):
         book = get_object_or_404(Book, pk=book_id)
         if book in user_profile.borrowed_books.all():
             user_profile.borrowed_books.remove(book)
+            book.book_status = 'available'
+            book.save()
             messages.success(request, f"You have returned '{book.title}'!")
         else:
             messages.warning(request, f"'{book.title}' was not in your borrowed list!")

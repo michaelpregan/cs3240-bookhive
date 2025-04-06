@@ -11,6 +11,7 @@
   <p><strong>Subject:</strong> {{ book.subject|default:"N/A" }}</p>
   <p><strong>Publication Year:</strong> {{ book.publication_year|default:"N/A" }}</p>
   <p><strong>Description:</strong> {{ book.description|default:"No description available" }}</p>
+  <p><strong>Status:</strong> {{ book.book_status|default:"N/A" }}</p>
   {% if book.book_picture %}
     <img src="{{ book.book_picture.url }}" alt="{{ book.title }}" width="200">
   {% endif %}

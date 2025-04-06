@@ -32,6 +32,8 @@ def browse_home(request):
         user_profile = request.user.userprofile
         if book not in user_profile.borrowed_books.all():
             user_profile.borrowed_books.add(book)
+            book.book_status = 'borrowed'
+            book.save()
             messages.success(request, f"You have borrowed '{book.title}'!")
         else:
             messages.warning(request, f"You already borrowed '{book.title}'!")
