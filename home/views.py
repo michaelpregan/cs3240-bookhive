@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required
 from BookHive import settings
 from .forms import ProfileSettingsForm, BookForm, CollectionForm, AuthorizedUsersForm
 from .models import UserProfile, Book, Collection
+
 import boto3
 
 def home(request):
@@ -149,8 +150,6 @@ def add_collection(request):
             collection.save()
             form.save_m2m()
             if not collection.is_public:
-                librarians = User.objects.filter(userprofile__user_type='librarian').values_list('id', flat=True)
-                collection.authorized_users.set(librarians)
                 return redirect('add_authorized_users', collection_id=collection.id)
             return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     else:
@@ -190,8 +189,6 @@ def edit_collection(request, collection_id):
             updated_collection.save()
             form.save_m2m()
             if not collection.is_public:
-                librarians = User.objects.filter(userprofile__user_type='librarian').values_list('id', flat=True)
-                collection.authorized_users.set(librarians)
                 return redirect('add_authorized_users', collection_id=collection.id)
             return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     else:
@@ -278,12 +275,15 @@ def add_authorized_users(request, collection_id):
     if request.method == 'POST':
         form = AuthorizedUsersForm(request.POST, instance=collection)
         if form.is_valid():
-            form.save()
+            librarians = User.objects.filter(userprofile__user_type='librarian').values_list('id', flat=True)
+            selected_patrons = form.cleaned_data['authorized_users'].values_list('id', flat=True)
+            new_authorized_users = list(selected_patrons) + list(librarians)
+            collection.authorized_users.set(new_authorized_users)
             return redirect('home')
     else:
         form = AuthorizedUsersForm(instance=collection)
 
     return render(request, 'home/add_authorized_users.html', {
         'form': form,
-        'collection': collection
+        'collection': collection,
     })

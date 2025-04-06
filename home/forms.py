@@ -62,7 +62,7 @@ class AuthorizedUsersForm(forms.ModelForm):
         model = Collection
         fields = ['authorized_users']
         widgets = {
-            'authorized_users': forms.CheckboxSelectMultiple
+            'authorized_users': forms.CheckboxSelectMultiple()
         }
 
     def __init__(self, *args, **kwargs):
