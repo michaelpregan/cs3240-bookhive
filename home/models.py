@@ -8,6 +8,7 @@ class Book(models.Model):
     author = models.CharField(max_length=255)
     isbn = models.CharField(max_length=13, blank=True, null=True)
     subject = models.CharField(max_length=100, blank=True, null=True)
+    location = models.CharField(max_length=100, blank=True, null=True, default='N/A')
     publication_year = models.IntegerField(blank=True, null=True)
     description = models.TextField(blank=True, null=True)
     book_picture = models.ImageField(upload_to='book_pictures/', null=True, blank=True)

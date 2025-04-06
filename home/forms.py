@@ -36,7 +36,7 @@ class BookForm(forms.ModelForm):
     
     class Meta:
         model = Book
-        fields = ['title', 'author', 'isbn', 'subject', 'publication_year', 'description','book_picture']
+        fields = ['title', 'author', 'isbn', 'subject', 'publication_year', 'description','book_picture','location']
 
 
 class CollectionForm(forms.ModelForm):
