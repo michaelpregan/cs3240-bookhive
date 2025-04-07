@@ -191,7 +191,6 @@ def edit_collection(request, collection_id):
             form.save_m2m()
             if not collection.is_public:
                 return redirect('add_authorized_users', collection_id=collection.id)
-            print(User.objects.values())
             collection.authorized_users.set(User.objects.filter().values_list('id', flat=True))
             return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     else:

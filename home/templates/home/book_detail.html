@@ -17,7 +17,20 @@
     <img src="{{ book.book_picture.url }}" alt="{{ book.title }}" width="200">
   {% endif %}
   <p><strong>Owner:</strong> {{ book.owner.username }}</p>
-  
+
+      <h4>Collections this book belongs to:</h4>
+  {% if book.collections.exists %}
+    <ul class="list-group">
+      {% for collection in book.collections.all %}
+        <li class="list-group-item">
+          <a href="{% url 'collection_detail' collection.id %}">{{ collection.title }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Not in any collections.</p>
+  {% endif %}
+
   {% if user.userprofile.user_type == 'patron' %}
     {% url 'patron_view' as back_url %}
   {% else %}
