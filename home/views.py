@@ -1,13 +1,12 @@
 from django.contrib.auth.models import User
-from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.contrib import messages
+from django.db import models
 
-from BookHive import settings
-from .forms import ProfileSettingsForm, BookForm, CollectionForm, AuthorizedUsersForm
-from .models import UserProfile, Book, Collection
-
-import boto3
+from .forms import ProfileSettingsForm, BookForm, CollectionForm, AuthorizedUsersForm, RatingForm, CommentForm
+from .models import UserProfile, Book, Collection, Book, Rating, Comment
 
 def home(request):
     if request.user.is_authenticated:
@@ -203,11 +202,7 @@ def edit_collection(request, collection_id):
     return render(request, 'home/collection_form.html', {'form': form})
 
 
-from django.shortcuts import render, get_object_or_404, redirect
-from django.core.paginator import Paginator
-from django.contrib.auth.decorators import login_required
-from home.models import Book, UserProfile
-from django.contrib import messages
+
 
 @login_required
 def borrowed_books(request):
@@ -251,12 +246,61 @@ def delete_collection(request, collection_id):
         return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
 
+
+
 @login_required
 def book_detail(request, book_id):
     book = get_object_or_404(Book, pk=book_id)
-    if request.user.userprofile.user_type == "patron" and book.owner != request.user:
-        return render(request, 'home/book_detail.html', {'book': book})
-    return render(request, 'home/book_detail.html', {'book': book})
+    
+    # Fetch existing rating/comment for the current user (if any)
+    existing_rating = Rating.objects.filter(user=request.user.userprofile, book=book).first()
+    existing_comment = Comment.objects.filter(user=request.user.userprofile, book=book).first()
+    
+    # Initialize forms with existing data if available
+    rating_form = RatingForm(instance=existing_rating) if existing_rating else RatingForm()
+    comment_form = CommentForm(instance=existing_comment) if existing_comment else CommentForm()
+
+    if request.method == 'POST':
+        if 'rating_submit' in request.POST:  # Handle rating submission
+            rating_form = RatingForm(request.POST, instance=existing_rating)
+            if rating_form.is_valid():
+                rating = rating_form.save(commit=False)
+                rating.user = request.user.userprofile
+                rating.book = book
+                rating.save()
+                messages.success(request, "Your rating has been submitted!")
+            else:
+                messages.error(request, "Invalid rating. Please enter a value between 1 and 5.")
+        elif 'comment_submit' in request.POST:  # Handle comment submission
+            comment_form = CommentForm(request.POST, instance=existing_comment)
+            if comment_form.is_valid():
+                comment = comment_form.save(commit=False)
+                comment.user = request.user.userprofile
+                comment.book = book
+                comment.save()
+                messages.success(request, "Your comment has been submitted!")
+            else:
+                messages.error(request, "Invalid comment. Please ensure it’s under 1000 characters.")
+
+    # Calculate average rating (still visible to all)
+    avg_rating = book.ratings.aggregate(models.Avg('rating'))['rating__avg'] or 0
+    
+    # Check if the user has rated or commented (for button text)
+    user_has_rated = existing_rating is not None
+    user_has_commented = existing_comment is not None
+
+    context = {
+        'book': book,
+        'avg_rating': avg_rating,
+        'user_rating': existing_rating,  # Only the user's rating
+        'comments': book.comments.all(),  # Keep comments as-is for now
+        'rating_form': rating_form,
+        'comment_form': comment_form,
+        'user_has_rated': user_has_rated,
+        'user_has_commented': user_has_commented,
+    }
+    return render(request, 'home/book_detail.html', context)
+
 
 @login_required
 def collection_detail(request, collection_id):

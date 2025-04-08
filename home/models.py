@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 
 class Book(models.Model):
@@ -51,3 +52,30 @@ class UserProfile(models.Model):
     user_type = models.CharField(max_length=10, choices=UserType.choices, default=UserType.PATRON)
 
     profile_picture = models.ImageField(upload_to='profile_pictures/', null=True, blank=True)
+
+
+class Rating(models.Model):
+    user = models.ForeignKey('UserProfile', on_delete=models.CASCADE, related_name='ratings')
+    book = models.ForeignKey('Book', on_delete=models.CASCADE, related_name='ratings')
+    rating = models.IntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'book')  # Ensures a user can rate a book only once
+
+    def __str__(self):
+        return f"{self.user} rated {self.book} - {self.rating} stars"
+    
+
+class Comment(models.Model):
+    user = models.ForeignKey('UserProfile', on_delete=models.CASCADE, related_name='comments')
+    book = models.ForeignKey('Book', on_delete=models.CASCADE, related_name='comments')
+    content = models.TextField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('user', 'book')  # Ensures a user can comment on a book only once
+
+    def __str__(self):
+        return f"Comment by {self.user} on {self.book}"
