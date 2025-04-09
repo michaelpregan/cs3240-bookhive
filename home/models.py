@@ -1,6 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.db.models import Avg
+
 
 
 class Book(models.Model):
@@ -23,6 +25,10 @@ class Book(models.Model):
     def __str__(self):
         # return self.user.username
         return self.title
+    
+    def average_rating(self):
+        avg = self.ratings.aggregate(Avg('rating'))['rating__avg']
+        return round(avg, 1) if avg else 0
 
 
 class Collection(models.Model):
@@ -65,6 +71,9 @@ class Rating(models.Model):
 
     def __str__(self):
         return f"{self.user} rated {self.book} - {self.rating} stars"
+    
+
+    
     
 
 class Comment(models.Model):

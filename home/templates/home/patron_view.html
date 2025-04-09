@@ -6,7 +6,7 @@
 
 {% block content %}
 <div class="text-center">
-  <h2>Hello {{ user.userprofile.user_type }} {{ user.first_name }}!</h2>
+  <h2>Hello Patron {{ user.first_name }}!</h2>
   {% if user.userprofile.profile_picture %}
     <img src="{{ user.userprofile.profile_picture.url }}" alt="Profile Picture" width="150">
   {% else %}

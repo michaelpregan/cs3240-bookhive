@@ -3,7 +3,7 @@ from .views import (
     home, profile_settings, librarian_view, patron_view, 
     add_book, add_collection, book_detail, 
     edit_book, delete_book, edit_collection, delete_collection,
-    learn_more, collection_detail, add_authorized_users, borrowed_books
+    learn_more, collection_detail, add_authorized_users, borrowed_books, trending_books, all_collections
 )
 
 urlpatterns = [
@@ -23,5 +23,7 @@ urlpatterns = [
     path('delete-collection/<int:collection_id>/', delete_collection, name='delete_collection'),
     path('learn-more/', learn_more, name='learn_more'),
     path('collection/<int:collection_id>/', collection_detail, name='collection_detail'),  # New route
-    path('collections/<int:collection_id>/add-authorized-users/', add_authorized_users, name='add_authorized_users')
+    path('collections/<int:collection_id>/add-authorized-users/', add_authorized_users, name='add_authorized_users'),
+    path('collections/', all_collections, name='all_collections'),
+    path('trending/', trending_books, name='trending')
 ]

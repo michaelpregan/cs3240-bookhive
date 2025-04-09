@@ -4,6 +4,8 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.contrib import messages
 from django.db import models
+from home.models import Book
+
 
 from .forms import ProfileSettingsForm, BookForm, CollectionForm, AuthorizedUsersForm, RatingForm, CommentForm
 from .models import UserProfile, Book, Collection, Book, Rating, Comment
@@ -12,10 +14,11 @@ def home(request):
     if request.user.is_authenticated:
         if not hasattr(request.user, 'userprofile'):
             return redirect('profile_settings')
-        if request.user.userprofile.user_type == "librarian":
-            return redirect('librarian_view')
-        elif request.user.userprofile.user_type == "patron":
-            return redirect('patron_view')
+        # if request.user.userprofile.user_type == "librarian":
+        #     return redirect('librarian_view')
+        # elif request.user.userprofile.user_type == "patron":
+        #     return redirect('patron_view')
+        return redirect('browse')
     return render(request, "home/home.html")
 
 def learn_more(request):
@@ -313,6 +316,13 @@ def collection_detail(request, collection_id):
             return redirect('patron_view')
     return render(request, 'home/collection_detail.html', {'collection': collection})
 
+
+@login_required
+def trending_books(request):
+    books = Book.objects.all()
+    books = sorted(books, key=lambda b: b.average_rating(), reverse=True)[:10]
+    return render(request, 'trending/trending.html', {'books': books})
+
 @login_required
 def add_authorized_users(request, collection_id):
     collection = get_object_or_404(Collection, id=collection_id, creator=request.user)
@@ -335,3 +345,12 @@ def add_authorized_users(request, collection_id):
         'form': form,
         'collection': collection,
     })
+
+@login_required
+def all_collections(request):
+    if request.user.userprofile.user_type == "patron":
+        collections = Collection.objects.filter(is_public=True)
+    else:
+        collections = Collection.objects.filter(creator=request.user)
+    return render(request, 'home/collection_list.html', {'collections': collections})
+
