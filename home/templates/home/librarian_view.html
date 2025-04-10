@@ -5,18 +5,22 @@
 {% block title %}Librarian View{% endblock title %}
 
 {% block content %}
-<div class="text-center">
-  <h2>Hello {{ user.userprofile.user_type }} {{ user.first_name }}!</h2>
-  {% if user.userprofile.profile_picture %}
-    <img src="{{ user.userprofile.profile_picture.url }}" alt="Profile Picture" width="150">
-  {% else %}
-    <p>No profile picture uploaded.</p>
-  {% endif %}
-  <p class="lead">Manage your books and collections.</p>
+<div class="container my-4">
+  <div class="text-center">
+    <h2>Hello {{ user.userprofile.user_type }} {{ user.first_name }}!</h2>
+    {% if user.userprofile.profile_picture %}
+      <img src="{{ user.userprofile.profile_picture.url }}" alt="Profile Picture" width="150">
+    {% else %}
+      <p>No profile picture uploaded.</p>
+    {% endif %}
+    <p class="lead">Manage your books and collections.</p>
 
-  <a href="{% url 'add_book' %}" class="btn btn-primary mb-3">Add Book</a>
-  <a href="{% url 'add_collection' %}" class="btn btn-primary mb-3">Add Collection</a>
+    <!-- Buttons for adding content -->
+    <a href="{% url 'add_book' %}" class="btn btn-primary mb-3">Add Book</a>
+    <a href="{% url 'add_collection' %}" class="btn btn-primary mb-3">Add Collection</a>
+  </div>
 
+  <!-- Section: My Books -->
   <h3>My Books</h3>
   <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
     {% for book in books %}
@@ -44,7 +48,8 @@
     {% endfor %}
   </div>
 
-  <h3>My Collections</h3>
+  <!-- Section: My Collections -->
+  <h3 class="mt-5">My Collections</h3>
   <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
     {% for collection in collections %}
       <div class="col">
@@ -72,7 +77,8 @@
     {% endfor %}
   </div>
 
-  <h3>Authorized Collections</h3>
+  <!-- Section: Authorized Collections -->
+  <h3 class="mt-5">Authorized Collections</h3>
   <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
     {% for collection in authorized_collections %}
       <div class="col">
@@ -95,7 +101,7 @@
       </div>
     {% empty %}
       <div class="col">
-        <p>No collections yet.</p>
+        <p>No authorized collections yet.</p>
       </div>
     {% endfor %}
   </div>

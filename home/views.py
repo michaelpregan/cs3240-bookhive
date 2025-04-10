@@ -335,3 +335,27 @@ def add_authorized_users(request, collection_id):
         'form': form,
         'collection': collection,
     })
+
+@login_required
+def list_patrons(request):
+    if request.user.userprofile.user_type != "librarian":
+        messages.error(request, "Access_denied.")
+        return redirect("home")
+    
+    all_users = UserProfile.objects.all()
+    return render(request, "home/list_patrons.html", {"users": all_users})
+
+@login_required
+def upgrade_to_librarian(request, user_id):
+    if request.user.userprofile.user_type != "librarian":
+        messages.error(request, "Access denied.")
+        return redirect("home")
+    
+    if request.method == "POST":
+        patron_profile = get_object_or_404(UserProfile, user_id=user_id, user_type="patron")
+        patron_profile.user_type = "librarian"
+        patron_profile.save()
+        messages.success(request, f"{patron_profile.user.username} has been upgraded to librarian!")
+    else:
+        messages.error(request, "Invalid request method")
+    return redirect("list_patrons")
