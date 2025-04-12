@@ -22,6 +22,8 @@ def browse_home(request):
     
     if not request.user.is_authenticated:
         books_list = books_list.exclude(collections__is_public=False).distinct()
+    elif request.user.userprofile.user_type == "patron": 
+        books_list = books_list.exclude(collections__is_public=False).distinct()
         
     subjects = Book.objects.exclude(subject__isnull=True).exclude(subject__exact='').values_list('subject', flat=True).distinct().order_by('subject')
     paginator = Paginator(books_list, 9)

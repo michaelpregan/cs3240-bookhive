@@ -5,7 +5,7 @@ from django.core.paginator import Paginator
 from django.contrib import messages
 from django.db import models
 
-from .forms import ProfileSettingsForm, BookForm, CollectionForm, AuthorizedUsersForm, RatingForm, CommentForm
+from .forms import PatronProfileSettingsForm, ProfileSettingsForm, BookForm, CollectionForm, AuthorizedUsersForm, RatingForm, CommentForm
 from .models import BorrowRequest, CollectionAccessRequest, UserProfile, Book, Collection, Book, Rating, Comment
 
 def home(request):
@@ -53,19 +53,25 @@ def librarian_view(request):
 
 @login_required
 def profile_settings(request):
-    user_profile, created = UserProfile.objects.get_or_create(user=request.user)
-    if request.method == "POST":
-        form = ProfileSettingsForm(request.POST, request.FILES, instance=user_profile)
-        if form.is_valid():
-            profile = form.save(commit=False)
-            if "profile_picture" in request.FILES:
-                uploaded_file = request.FILES["profile_picture"]
-                uploaded_file.seek(0)
-                profile.profile_picture = uploaded_file
-            profile.save()
-            return redirect("home")
+    if hasattr(request.user, 'userprofile'):
+        user_profile = request.user.userprofile
+        created = False
     else:
-        form = ProfileSettingsForm(instance=user_profile)
+        user_profile = UserProfile(user=request.user)
+        created = True
+
+    if created:
+        form = ProfileSettingsForm(request.POST or None, request.FILES or None, instance=user_profile)
+    else:
+        if user_profile.user_type == 'patron':
+            form = PatronProfileSettingsForm(request.POST or None, request.FILES or None, instance=user_profile)
+        else:
+            form = ProfileSettingsForm(request.POST or None, request.FILES or None, instance=user_profile)
+    
+    if request.method == "POST":
+        if form.is_valid():
+            profile = form.save()
+            return redirect("home")
     return render(request, "home/profile_settings.html", {"form": form})
 
 @login_required
