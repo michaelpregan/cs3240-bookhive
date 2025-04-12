@@ -1,7 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
-
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 
 class Book(models.Model):
     owner = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
@@ -13,7 +14,7 @@ class Book(models.Model):
     publication_year = models.IntegerField(blank=True, null=True)
     description = models.TextField(blank=True, null=True)
     book_picture = models.ImageField(upload_to='book_pictures/', null=True, blank=True)
-
+    borrow_length = models.PositiveIntegerField(default=14)
     class BookStatus(models.TextChoices):
         AVAILABLE = "available"
         BORROWED = "borrowed"
@@ -24,7 +25,11 @@ class Book(models.Model):
         # return self.user.username
         return self.title
 
-
+@receiver(post_delete, sender=Book)
+def delete_book_file(sender, instance, **kwargs):
+    if instance.book_picture:
+        instance.book_picture.delete(save=False)
+        
 class Collection(models.Model):
     creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='collections')
     title = models.CharField(max_length=255)
@@ -79,3 +84,31 @@ class Comment(models.Model):
 
     def __str__(self):
         return f"Comment by {self.user} on {self.book}"
+    
+class CollectionAccessRequest(models.Model):
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('approved', 'Approved'),
+        ('denied', 'Denied'),
+    ]
+    collection = models.ForeignKey(Collection, on_delete=models.CASCADE, related_name='access_requests')
+    requester = models.ForeignKey(User, on_delete=models.CASCADE, related_name='collection_requests')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
+    requested_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.requester.username} -> {self.collection.title} ({self.status})"
+    
+class BorrowRequest(models.Model):
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('approved', 'Approved'),
+        ('denied', 'Denied'),
+    ]
+    book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name='borrow_requests')
+    requester = models.ForeignKey(User, on_delete=models.CASCADE, related_name='borrow_requests')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
+    requested_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.requester.username} requests {self.book.title} ({self.status})"

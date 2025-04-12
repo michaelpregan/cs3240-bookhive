@@ -19,6 +19,12 @@
   {% endif %}
   <p><strong>Created by:</strong> {{ collection.creator.username }}</p>
   
+  {% if not collection.is_public %}
+    {% if user.userprofile.user_type == 'patron' and user not in collection.authorized_users.all and user != collection.creator %}
+      <a href="{% url 'request_collection_access' collection.id %}" class="btn btn-warning my-3">Request Access 🔒</a>
+    {% endif %}
+  {% endif %}
+
   <h3>Items in this Collection</h3>
   {% if collection.items.exists %}
     <ul class="list-group">

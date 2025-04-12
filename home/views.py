@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.db import models
 
 from .forms import ProfileSettingsForm, BookForm, CollectionForm, AuthorizedUsersForm, RatingForm, CommentForm
-from .models import UserProfile, Book, Collection, Book, Rating, Comment
+from .models import BorrowRequest, CollectionAccessRequest, UserProfile, Book, Collection, Book, Rating, Comment
 
 def home(request):
     if request.user.is_authenticated:
@@ -26,13 +26,17 @@ def patron_view(request):
     if request.user.userprofile.user_type != "patron":
         return redirect('home')
     books = Book.objects.filter(owner=request.user)
-    collections = Collection.objects.filter(creator=request.user)
+    my_collections = Collection.objects.filter(creator=request.user)
     authorized_collections = Collection.objects.filter(authorized_users=request.user)
+    other_private_collections = Collection.objects.filter(is_public=False).exclude(creator=request.user).exclude(authorized_users=request.user)
+    
     return render(request, 'home/patron_view.html', {
         'books': books,
-        'collections': collections,
-        'authorized_collections': authorized_collections
-    })
+        'collections': my_collections,
+        'authorized_collections': authorized_collections,
+        'other_private_collections': other_private_collections
+    }
+)
 
 @login_required
 def librarian_view(request):
@@ -66,7 +70,7 @@ def profile_settings(request):
 
 @login_required
 def add_book(request):
-    if request.user.userprofile.user_type not in ["librarian", "patron"]:
+    if request.user.userprofile.user_type != "librarian":
         return redirect('home')
     if request.method == 'POST':
         form = BookForm(request.POST, request.FILES)
@@ -125,38 +129,40 @@ def add_collection(request):
     if request.user.userprofile.user_type not in ["librarian", "patron"]:
         return redirect('home')
     
-    # Get books not in any private collection
     restricted_books = Book.objects.filter(collections__is_public=False).distinct()
     available_books = Book.objects.exclude(id__in=restricted_books)
-    
+
     if request.method == 'POST':
         form = CollectionForm(request.POST, user=request.user)
+        form.fields['items'].queryset = available_books
+        
         if form.is_valid():
             collection = form.save(commit=False)
             collection.creator = request.user
-            # Force patron collections to be public
             if request.user.userprofile.user_type == "patron":
                 collection.is_public = True
-            # Validate selected items
-            selected_items = form.cleaned_data['items']
-            for item in selected_items:
-                private_collections = Collection.objects.filter(items=item, is_public=False)
-                if private_collections.exists():
-                    return render(request, 'home/collection_form.html', {
-                        'form': form,
-                        'error': f"Item '{item.title}' is already in a private collection and cannot be added."
-                    })
             collection.save()
             form.save_m2m()
+
             if not collection.is_public:
                 return redirect('add_authorized_users', collection_id=collection.id)
-            collection.authorized_users.set(User.objects.filter().values_list('id', flat=True))
-            return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
+
+            if collection.is_public:
+                collection.authorized_users.set(
+                    User.objects.filter().values_list('id', flat=True)
+                )
+
+            return redirect(
+                'patron_view' if request.user.userprofile.user_type == "patron"
+                else 'librarian_view'
+            )
+        else:
+            form.fields['items'].queryset = available_books
+            return render(request, 'home/collection_form.html', {'form': form})
     else:
         form = CollectionForm(user=request.user)
-        # Restrict items field to available books
         form.fields['items'].queryset = available_books
-        # Hide is_public for patrons
+
         if request.user.userprofile.user_type == "patron":
             del form.fields['is_public']
 
@@ -165,44 +171,43 @@ def add_collection(request):
 @login_required
 def edit_collection(request, collection_id):
     collection = get_object_or_404(Collection, pk=collection_id, creator=request.user)
-    
-    # Get books not in any private collection, except this one if it's private
+
     restricted_books = Book.objects.filter(collections__is_public=False).exclude(collections__id=collection.id).distinct()
     available_books = Book.objects.exclude(id__in=restricted_books)
     
     if request.method == 'POST':
         form = CollectionForm(request.POST, instance=collection, user=request.user)
+        form.fields['items'].queryset = available_books
+                
         if form.is_valid():
             updated_collection = form.save(commit=False)
-            # Force patron collections to be public
             if request.user.userprofile.user_type == "patron":
                 updated_collection.is_public = True
-            # Validate selected items
-            selected_items = form.cleaned_data['items']
-            for item in selected_items:
-                private_collections = Collection.objects.filter(items=item, is_public=False).exclude(id=collection.id)
-                if private_collections.exists():
-                    return render(request, 'home/collection_form.html', {
-                        'form': form,
-                        'error': f"Item '{item.title}' is already in another private collection."
-                    })
             updated_collection.save()
             form.save_m2m()
-            if not collection.is_public:
-                return redirect('add_authorized_users', collection_id=collection.id)
-            collection.authorized_users.set(User.objects.filter().values_list('id', flat=True))
-            return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
+
+            if not updated_collection.is_public:
+                return redirect('add_authorized_users', collection_id=updated_collection.id)
+
+            updated_collection.authorized_users.set(
+                User.objects.filter().values_list('id', flat=True)
+            )
+
+            return redirect(
+                'patron_view' if request.user.userprofile.user_type == "patron"
+                else 'librarian_view'
+            )
+        else:
+            form.fields['items'].queryset = available_books
+            return render(request, 'home/collection_form.html', {'form': form})
     else:
         form = CollectionForm(instance=collection, user=request.user)
-        # Restrict items field to available books
         form.fields['items'].queryset = available_books
-        # Hide is_public for patrons
+
         if request.user.userprofile.user_type == "patron":
             del form.fields['is_public']
+
     return render(request, 'home/collection_form.html', {'form': form})
-
-
-
 
 @login_required
 def borrowed_books(request):
@@ -245,8 +250,6 @@ def delete_collection(request, collection_id):
         collection.delete()
         return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
-
-
 
 @login_required
 def book_detail(request, book_id):
@@ -344,6 +347,81 @@ def list_patrons(request):
     
     all_users = UserProfile.objects.all()
     return render(request, "home/list_patrons.html", {"users": all_users})
+
+@login_required
+def manage_requests(request):
+    if request.user.userprofile.user_type != "librarian":
+        messages.error(request, "Access denied. Only librarians can manage requests.")
+        return redirect('home')
+
+    pending_borrows = BorrowRequest.objects.filter(status='pending')
+    pending_collections = CollectionAccessRequest.objects.filter(status='pending')
+
+    return render(request, 'home/manage_requests.html', {
+        'pending_borrows': pending_borrows,
+        'pending_collections': pending_collections,
+    })
+
+@login_required
+def request_collection_access(request, collection_id):
+    collection = get_object_or_404(Collection, pk=collection_id)
+    user = request.user
+    
+    if user.userprofile.user_type != "patron":
+        messages.error(request, "Only patrons can request access to private collections.")
+        return redirect('collection_detail', collection_id=collection.id)
+
+    if user in collection.authorized_users.all() or collection.creator == user:
+        messages.info(request, "You already have access to this collection.")
+        return redirect('collection_detail', collection_id=collection.id)
+
+    existing_req = collection.access_requests.filter(requester=user, status='pending').first()
+    if existing_req:
+        messages.info(request, "Your request is already pending approval.")
+        return redirect('collection_detail', collection_id=collection.id)
+    
+    CollectionAccessRequest.objects.create(collection=collection, requester=user)
+    messages.success(request, f"Access request for '{collection.title}' sent successfully!")
+    return redirect('collection_detail', collection_id=collection.id)
+
+@login_required
+def process_collection_request(request, request_id, action):
+    if request.user.userprofile.user_type != "librarian":
+        messages.error(request, "Access denied.")
+        return redirect('home')
+
+    access_req = get_object_or_404(CollectionAccessRequest, pk=request_id)
+
+    if action == "approve":
+        access_req.status = "approved"
+        access_req.save()
+        access_req.collection.authorized_users.add(access_req.requester)
+        messages.success(request, f"Access for '{access_req.collection.title}' approved!")
+    elif action == "deny":
+        access_req.status = "denied"
+        access_req.save()
+        messages.info(request, f"Access for '{access_req.collection.title}' denied.")
+
+    return redirect('manage_requests')
+
+@login_required
+def process_borrow_request(request, request_id, action):
+    if request.user.userprofile.user_type != "librarian":
+        messages.error(request, "Access denied.")
+        return redirect('home')
+    borrow_request = get_object_or_404(BorrowRequest, pk=request_id)
+    if action == "approve":
+        borrow_request.status = "approved"
+        borrower_profile = borrow_request.requester.userprofile
+        borrower_profile.borrowed_books.add(borrow_request.book)
+        borrow_request.book.book_status = "borrowed"
+        borrow_request.book.save()
+        messages.success(request, f"Borrow request for '{borrow_request.book.title}' approved!")
+    elif action == "deny":
+        borrow_request.status = "denied"
+        messages.info(request, f"Borrow request for '{borrow_request.book.title}' denied.")
+    borrow_request.save()
+    return redirect('manage_requests')
 
 @login_required
 def upgrade_to_librarian(request, user_id):

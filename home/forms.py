@@ -15,7 +15,11 @@ class ProfileSettingsForm(forms.ModelForm):
             'university': forms.TextInput(attrs={'class': 'form-control'}),
             'user_type': forms.Select(attrs={'class': 'form-control'})
         }
-
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk is not None and self.instance.user_type == 'patron': self.fields.pop('user_type', None)
+    
     def save(self, commit=True):
         profile = super().save(commit=False)
         if profile.user:
@@ -36,7 +40,7 @@ class BookForm(forms.ModelForm):
     
     class Meta:
         model = Book
-        fields = ['title', 'author', 'isbn', 'subject', 'publication_year', 'description','book_picture','location']
+        fields = ['title', 'author', 'isbn', 'subject', 'publication_year', 'description','book_picture','location', 'borrow_length']
 
 
 class CollectionForm(forms.ModelForm):
