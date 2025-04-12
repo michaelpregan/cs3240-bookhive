@@ -15,7 +15,10 @@ class ProfileSettingsForm(forms.ModelForm):
             'university': forms.TextInput(attrs={'class': 'form-control'}),
             'user_type': forms.Select(attrs={'class': 'form-control'})
         }
-
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+    
     def save(self, commit=True):
         profile = super().save(commit=False)
         if profile.user:
@@ -27,6 +30,32 @@ class ProfileSettingsForm(forms.ModelForm):
             profile.save()
         return profile
 
+class PatronProfileSettingsForm(forms.ModelForm):
+    class Meta:
+        model = UserProfile
+        fields = ['first_name', 'last_name', 'age', 'location', 'university', 'profile_picture']
+        widgets = {
+            'first_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'age': forms.NumberInput(attrs={'class': 'form-control', 'min': 1}),
+            'location': forms.TextInput(attrs={'class': 'form-control'}),
+            'university': forms.TextInput(attrs={'class': 'form-control'}),
+        }
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk is not None and self.instance.user_type == 'patron': self.fields.pop('user_type', None)
+    
+    def save(self, commit=True):
+        profile = super().save(commit=False)
+        if profile.user:
+            profile.user.first_name = self.cleaned_data.get('first_name', '')
+            profile.user.last_name = self.cleaned_data.get('last_name', '')
+            if commit:
+                profile.user.save()
+        if commit:
+            profile.save()
+        return profile
 class BookForm(forms.ModelForm):
     collections = forms.ModelMultipleChoiceField(
         queryset=Collection.objects.all(),
@@ -36,7 +65,7 @@ class BookForm(forms.ModelForm):
     
     class Meta:
         model = Book
-        fields = ['title', 'author', 'isbn', 'subject', 'publication_year', 'description','book_picture','location']
+        fields = ['title', 'author', 'isbn', 'subject', 'publication_year', 'description','book_picture','location', 'borrow_length']
 
 
 class CollectionForm(forms.ModelForm):

@@ -83,11 +83,18 @@
                 </li>
               {% endif %}
 
-              <li class="nav-item">
-                <a class="nav-link" href="{% url 'borrowed_books' %}">Borrowed Books</a>
-              </li>
+              {% if user.userprofile.user_type == 'librarian' %}
+                <li class="nav-item">
+                  <a class="nav-link" href="{% url 'manage_requests' %}">Manage All Requests</a>
+                </li>
+              {% endif %}
 
-              <!-- NEW: Manage Users option (only visible to librarians) -->
+              {% if user.userprofile.user_type == 'patron' %}
+                <li class="nav-item">
+                  <a class="nav-link" href="{% url 'borrowed_books' %}">Borrowed Books</a>
+                </li>
+              {% endif %}
+
               {% if user.userprofile.user_type == 'librarian' %}
                 <li class="nav-item">
                   <a class="nav-link" href="{% url 'list_patrons' %}">Manage Users</a>
@@ -107,13 +114,7 @@
               <a class="nav-link" href="{% url 'browse' %}">Browse</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="#">Subjects</a>
-            </li>
-            <li class="nav-item">
               <a class="nav-link" href="#">Trending</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="#">Library Explorer</a>
             </li>
             <li class="nav-item">
               <a class="nav-link" href="#">Collections</a>
@@ -159,6 +160,7 @@
   <!-- ========== FOOTER ========== -->
   <footer class="bg-light text-center py-3 mt-auto">
     <p class="mb-0">© 2025 BookHive. All rights reserved.</p>
+    <p style="font-size: 0.9rem;">This is a class project for CS 3240 - Software Engineering at UVA. The system is unmonitored, do not submit real personal or financial information.</p>
   </footer>
 
   <script

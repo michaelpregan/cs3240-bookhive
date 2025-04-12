@@ -67,4 +67,21 @@
     {% endfor %}
   </div>
 </div>
+
+<h3>Private Collections You Are Not Authorized For</h3>
+{% if other_private_collections %}
+  <ul>
+  {% for coll in other_private_collections %}
+    <li>
+      {{ coll.title }} 
+      <a href="{% url 'request_collection_access' coll.id %}" class="btn btn-warning btn-sm">
+        Request Access
+      </a>
+    </li>
+  {% endfor %}
+  </ul>
+{% else %}
+  <p>No private collections you’re unaware of.</p>
+{% endif %}
+
 {% endblock content %}
