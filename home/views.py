@@ -472,10 +472,10 @@ def upgrade_to_librarian(request, user_id):
 
 @login_required
 def all_collections(request):
-    collections = Collection.objects.filter(is_public=True)
+    public_collections = Collection.objects.filter(is_public=True)
     authorized_collections = Collection.objects.filter(authorized_users=request.user)
     return render(request, 'home/collection_list.html', {
-        'collections': collections,
+        'collections': public_collections,
         'authorized_collections': authorized_collections
     })
 
