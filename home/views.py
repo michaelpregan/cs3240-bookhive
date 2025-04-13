@@ -4,6 +4,11 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.contrib import messages
 from django.db import models
+from django.http import Http404
+from home.models import Book
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
+
 
 from .forms import PatronProfileSettingsForm, ProfileSettingsForm, BookForm, CollectionForm, AuthorizedUsersForm, RatingForm, CommentForm
 from .models import BorrowRequest, CollectionAccessRequest, UserProfile, Book, Collection, Book, Rating, Comment
@@ -12,10 +17,11 @@ def home(request):
     if request.user.is_authenticated:
         if not hasattr(request.user, 'userprofile'):
             return redirect('profile_settings')
-        if request.user.userprofile.user_type == "librarian":
-            return redirect('librarian_view')
-        elif request.user.userprofile.user_type == "patron":
-            return redirect('patron_view')
+        # if request.user.userprofile.user_type == "librarian":
+        #     return redirect('librarian_view')
+        # elif request.user.userprofile.user_type == "patron":
+        #     return redirect('patron_view')
+        return redirect('browse')
     return render(request, "home/home.html")
 
 def learn_more(request):
@@ -29,7 +35,7 @@ def patron_view(request):
     my_collections = Collection.objects.filter(creator=request.user)
     authorized_collections = Collection.objects.filter(authorized_users=request.user)
     other_private_collections = Collection.objects.filter(is_public=False).exclude(creator=request.user).exclude(authorized_users=request.user)
-    
+
     return render(request, 'home/patron_view.html', {
         'books': books,
         'collections': my_collections,
@@ -67,7 +73,7 @@ def profile_settings(request):
             form = PatronProfileSettingsForm(request.POST or None, request.FILES or None, instance=user_profile)
         else:
             form = ProfileSettingsForm(request.POST or None, request.FILES or None, instance=user_profile)
-    
+
     if request.method == "POST":
         if form.is_valid():
             profile = form.save()
@@ -130,18 +136,23 @@ def delete_book(request, book_id):
         return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
 
+@receiver(post_delete, sender=Book)
+def delete_book_picture(sender, instance, **kwargs):
+    if instance.book_picture:
+        instance.book_picture.delete(save=False)
+
 @login_required
 def add_collection(request):
     if request.user.userprofile.user_type not in ["librarian", "patron"]:
         return redirect('home')
-    
+
     restricted_books = Book.objects.filter(collections__is_public=False).distinct()
     available_books = Book.objects.exclude(id__in=restricted_books)
 
     if request.method == 'POST':
         form = CollectionForm(request.POST, user=request.user)
         form.fields['items'].queryset = available_books
-        
+
         if form.is_valid():
             collection = form.save(commit=False)
             collection.creator = request.user
@@ -176,7 +187,10 @@ def add_collection(request):
 
 @login_required
 def edit_collection(request, collection_id):
-    collection = get_object_or_404(Collection, pk=collection_id, creator=request.user)
+    collection = get_object_or_404(Collection, pk=collection_id)
+
+    if collection.creator != request.user and request.user.userprofile.user_type != 'librarian':
+        raise Http404
 
     restricted_books = Book.objects.filter(collections__is_public=False).exclude(collections__id=collection.id).distinct()
     available_books = Book.objects.exclude(id__in=restricted_books)
@@ -184,7 +198,7 @@ def edit_collection(request, collection_id):
     if request.method == 'POST':
         form = CollectionForm(request.POST, instance=collection, user=request.user)
         form.fields['items'].queryset = available_books
-                
+
         if form.is_valid():
             updated_collection = form.save(commit=False)
             if request.user.userprofile.user_type == "patron":
@@ -251,7 +265,9 @@ def borrowed_books(request):
 
 @login_required
 def delete_collection(request, collection_id):
-    collection = get_object_or_404(Collection, pk=collection_id, creator=request.user)
+    collection = get_object_or_404(Collection, pk=collection_id)
+    if collection.creator != request.user and request.user.userprofile.user_type != 'librarian':
+        raise Http404
     if request.method == 'POST':
         collection.delete()
         return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
@@ -322,9 +338,19 @@ def collection_detail(request, collection_id):
             return redirect('patron_view')
     return render(request, 'home/collection_detail.html', {'collection': collection})
 
+
+@login_required
+def trending_books(request):
+    books = Book.objects.all()
+    books = sorted(books, key=lambda b: b.average_rating(), reverse=True)[:10]
+    return render(request, 'trending/trending.html', {'books': books})
+
 @login_required
 def add_authorized_users(request, collection_id):
-    collection = get_object_or_404(Collection, id=collection_id, creator=request.user)
+    collection = get_object_or_404(Collection, id=collection_id)
+
+    if collection.creator != request.user and request.user.userprofile.user_type != 'librarian':
+        raise Http404
 
     if collection.is_public:
         return redirect('home')
@@ -350,7 +376,7 @@ def list_patrons(request):
     if request.user.userprofile.user_type != "librarian":
         messages.error(request, "Access_denied.")
         return redirect("home")
-    
+
     all_users = UserProfile.objects.all()
     return render(request, "home/list_patrons.html", {"users": all_users})
 
@@ -372,7 +398,7 @@ def manage_requests(request):
 def request_collection_access(request, collection_id):
     collection = get_object_or_404(Collection, pk=collection_id)
     user = request.user
-    
+
     if user.userprofile.user_type != "patron":
         messages.error(request, "Only patrons can request access to private collections.")
         return redirect('collection_detail', collection_id=collection.id)
@@ -385,7 +411,7 @@ def request_collection_access(request, collection_id):
     if existing_req:
         messages.info(request, "Your request is already pending approval.")
         return redirect('collection_detail', collection_id=collection.id)
-    
+
     CollectionAccessRequest.objects.create(collection=collection, requester=user)
     messages.success(request, f"Access request for '{collection.title}' sent successfully!")
     return redirect('collection_detail', collection_id=collection.id)
@@ -434,7 +460,7 @@ def upgrade_to_librarian(request, user_id):
     if request.user.userprofile.user_type != "librarian":
         messages.error(request, "Access denied.")
         return redirect("home")
-    
+
     if request.method == "POST":
         patron_profile = get_object_or_404(UserProfile, user_id=user_id, user_type="patron")
         patron_profile.user_type = "librarian"
@@ -443,3 +469,13 @@ def upgrade_to_librarian(request, user_id):
     else:
         messages.error(request, "Invalid request method")
     return redirect("list_patrons")
+
+@login_required
+def all_collections(request):
+    public_collections = Collection.objects.filter(is_public=True)
+    authorized_collections = Collection.objects.filter(authorized_users=request.user)
+    return render(request, 'home/collection_list.html', {
+        'collections': public_collections,
+        'authorized_collections': authorized_collections
+    })
+

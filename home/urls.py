@@ -1,9 +1,9 @@
 from django.urls import path
 from .views import (
-    home, manage_requests, process_borrow_request, process_collection_request, profile_settings, librarian_view, patron_view, 
+    home, manage_requests, process_borrow_request, process_collection_request, profile_settings, librarian_view, patron_view,
     add_book, add_collection, book_detail, 
     edit_book, delete_book, edit_collection, delete_collection,
-    learn_more, collection_detail, add_authorized_users, borrowed_books, request_collection_access, upgrade_to_librarian, list_patrons
+    learn_more, collection_detail, add_authorized_users, borrowed_books, request_collection_access, upgrade_to_librarian, list_patrons, trending_books, all_collections
 )
 
 urlpatterns = [
@@ -30,4 +30,7 @@ urlpatterns = [
     path('manage-requests/collection/<int:request_id>/<str:action>/', process_collection_request, name='process_collection_request'),
     path('patrons/', list_patrons, name='list_patrons'),
     path('upgrade-user/<int:user_id>', upgrade_to_librarian, name='upgrade_to_librarian'),
+    path('collections/<int:collection_id>/add-authorized-users/', add_authorized_users, name='add_authorized_users'),
+    path('collections/', all_collections, name='all_collections'),
+    path('trending/', trending_books, name='trending')
 ]
