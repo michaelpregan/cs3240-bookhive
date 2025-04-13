@@ -3,6 +3,9 @@ from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
+from django.db.models import Avg
+
+
 
 class Book(models.Model):
     owner = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
@@ -25,11 +28,15 @@ class Book(models.Model):
         # return self.user.username
         return self.title
 
+    def average_rating(self):
+        avg = self.ratings.aggregate(Avg('rating'))['rating__avg']
+        return round(avg, 1) if avg else 0
+
 @receiver(post_delete, sender=Book)
 def delete_book_file(sender, instance, **kwargs):
     if instance.book_picture:
         instance.book_picture.delete(save=False)
-        
+
 class Collection(models.Model):
     creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='collections')
     title = models.CharField(max_length=255)
@@ -72,6 +79,9 @@ class Rating(models.Model):
         return f"{self.user} rated {self.book} - {self.rating} stars"
     
 
+
+
+
 class Comment(models.Model):
     user = models.ForeignKey('UserProfile', on_delete=models.CASCADE, related_name='comments')
     book = models.ForeignKey('Book', on_delete=models.CASCADE, related_name='comments')
@@ -84,7 +94,7 @@ class Comment(models.Model):
 
     def __str__(self):
         return f"Comment by {self.user} on {self.book}"
-    
+
 class CollectionAccessRequest(models.Model):
     STATUS_CHOICES = [
         ('pending', 'Pending'),
@@ -98,7 +108,7 @@ class CollectionAccessRequest(models.Model):
 
     def __str__(self):
         return f"{self.requester.username} -> {self.collection.title} ({self.status})"
-    
+
 class BorrowRequest(models.Model):
     STATUS_CHOICES = [
         ('pending', 'Pending'),
