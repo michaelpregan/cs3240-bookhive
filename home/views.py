@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.contrib import messages
 from django.db import models
+from django.http import Http404
 from home.models import Book
 
 
@@ -179,7 +180,10 @@ def add_collection(request):
 
 @login_required
 def edit_collection(request, collection_id):
-    collection = get_object_or_404(Collection, pk=collection_id, creator=request.user)
+    collection = get_object_or_404(Collection, pk=collection_id)
+
+    if collection.creator != request.user and request.user.userprofile.user_type != 'librarian':
+        raise Http404
 
     restricted_books = Book.objects.filter(collections__is_public=False).exclude(collections__id=collection.id).distinct()
     available_books = Book.objects.exclude(id__in=restricted_books)
@@ -254,7 +258,9 @@ def borrowed_books(request):
 
 @login_required
 def delete_collection(request, collection_id):
-    collection = get_object_or_404(Collection, pk=collection_id, creator=request.user)
+    collection = get_object_or_404(Collection, pk=collection_id)
+    if collection.creator != request.user and request.user.userprofile.user_type != 'librarian':
+        raise Http404
     if request.method == 'POST':
         collection.delete()
         return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
@@ -334,7 +340,10 @@ def trending_books(request):
 
 @login_required
 def add_authorized_users(request, collection_id):
-    collection = get_object_or_404(Collection, id=collection_id, creator=request.user)
+    collection = get_object_or_404(Collection, id=collection_id)
+
+    if collection.creator != request.user and request.user.userprofile.user_type != 'librarian':
+        raise Http404
 
     if collection.is_public:
         return redirect('home')
@@ -456,9 +465,10 @@ def upgrade_to_librarian(request, user_id):
 
 @login_required
 def all_collections(request):
-    if request.user.userprofile.user_type == "patron":
-        collections = Collection.objects.filter(is_public=True)
-    else:
-        collections = Collection.objects.filter(creator=request.user)
-    return render(request, 'home/collection_list.html', {'collections': collections})
+    collections = Collection.objects.filter(is_public=True)
+    authorized_collections = Collection.objects.filter(authorized_users=request.user)
+    return render(request, 'home/collection_list.html', {
+        'collections': collections,
+        'authorized_collections': authorized_collections
+    })
 
