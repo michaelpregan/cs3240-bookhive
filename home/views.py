@@ -6,6 +6,8 @@ from django.contrib import messages
 from django.db import models
 from django.http import Http404
 from home.models import Book
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 
 
 from .forms import PatronProfileSettingsForm, ProfileSettingsForm, BookForm, CollectionForm, AuthorizedUsersForm, RatingForm, CommentForm
@@ -133,6 +135,11 @@ def delete_book(request, book_id):
         book.delete()
         return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
+
+@receiver(post_delete, sender=Book)
+def delete_book_picture(sender, instance, **kwargs):
+    if instance.book_picture:
+        instance.book_picture.delete(save=False)
 
 @login_required
 def add_collection(request):
