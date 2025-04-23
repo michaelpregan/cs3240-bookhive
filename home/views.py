@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.contrib import messages
 from django.db import models
+from django.db.models import Q
 from django.http import Http404
 from home.models import Book
 from django.db.models.signals import post_delete
@@ -330,14 +331,50 @@ def book_detail(request, book_id):
 @login_required
 def collection_detail(request, collection_id):
     collection = get_object_or_404(Collection, pk=collection_id)
-
     if not collection.is_public:
-        if (request.user != collection.creator and
-            request.user not in collection.authorized_users.all() and
-            request.user.userprofile.user_type != "librarian"):
+        user = request.user
+        if not (
+            user == collection.creator or
+            user.userprofile.user_type == "librarian" or
+            user in collection.authorized_users.all()
+        ):
             return redirect('patron_view')
-    return render(request, 'home/collection_detail.html', {'collection': collection})
 
+    q = request.GET.get('q', '').strip()
+    category = request.GET.get('category', '').strip()
+    books_qs = collection.items.all()
+
+    if q:
+        books_qs = books_qs.filter(
+            Q(title__icontains=q) |
+            Q(author__icontains=q) |
+            Q(subject__icontains=q)
+        )
+
+    subjects = (
+        books_qs
+        .exclude(subject__isnull=True)
+        .exclude(subject__exact='')
+        .values_list('subject', flat=True)
+        .distinct()
+        .order_by('subject')
+    )
+
+    if category:
+        books_qs = books_qs.filter(subject=category)
+
+    paginator = Paginator(books_qs, 9)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    return render(request, 'home/collection_detail.html', {
+        'collection': collection,
+        'books': page_obj,
+        'pagination': page_obj,
+        'subjects': subjects,
+        'q': q,
+        'category': category,
+    })
 
 @login_required
 def trending_books(request):
