@@ -89,11 +89,9 @@
                 </li>
               {% endif %}
 
-              {% if user.userprofile.user_type == 'patron' %}
                 <li class="nav-item">
                   <a class="nav-link" href="{% url 'borrowed_books' %}">Borrowed Books</a>
                 </li>
-              {% endif %}
 
               {% if user.userprofile.user_type == 'librarian' %}
                 <li class="nav-item">

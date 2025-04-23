@@ -13,6 +13,10 @@ def browse_home(request):
     books_qs       = Book.objects.all()
     collections_qs = Collection.objects.all()
 
+    if not request.user.is_authenticated:
+        collections_qs = collections_qs.filter(is_public=True)
+        books_qs = books_qs.exclude(collections__is_public=False).distinct()
+
     if q:
         books_qs = books_qs.filter(
             Q(title__icontains=q) |
@@ -28,10 +32,7 @@ def browse_home(request):
     if category:
         books_qs = books_qs.filter(subject=category)
 
-    if not request.user.is_authenticated or (
-       hasattr(request.user, 'userprofile') and
-       request.user.userprofile.user_type == "patron"
-    ):
+    if not request.user.is_authenticated or (hasattr(request.user, 'userprofile') and request.user.userprofile.user_type == "patron"):
         books_qs = books_qs.exclude(collections__is_public=False).distinct()
 
     books_qs = books_qs.order_by('title')
