@@ -1,16 +1,43 @@
-{% extends 'base.html' %}
+{# templates/trending.html #}
+{% extends "base.html" %}
+{% load static %}
+
 {% block content %}
+
+<style>
+  .book-cover {
+      width: 100%;          /* card width                       */
+      height: 250px;        /* uniform frame height             */
+      object-fit: contain;  /* show whole image (no cropping)   */
+      object-position: center;
+      background: #ffffff;  /* ← white letter-box background    */
+  }
+</style>
+
 <div class="container py-5">
   <h2 class="mb-4">Trending Books</h2>
+
   <div class="row">
     {% for book in books %}
     <div class="col-md-6 mb-4">
       <div class="card shadow-sm">
+
+        {% if book.book_picture %}
+          <img src="{{ book.book_picture.url }}"
+               class="card-img-top book-cover"
+               alt="Cover of {{ book.title }}">
+        {% else %}
+          <img src="{% static 'images/default_book_cover.jpg' %}"
+               class="card-img-top book-cover"
+               alt="Default book cover">
+        {% endif %}
+
         <div class="card-body">
           <h5 class="card-title">{{ book.title }}</h5>
-          <p class="card-text">Author: {{ book.author }}</p>
-          <p class="card-text">Avg. Rating: {{ book.average_rating|floatformat:1 }}</p>
-          <a href="{% url 'book_detail' book.id %}" class="btn btn-outline-primary">View Details</a>
+          <p class="card-text mb-1"><strong>Author:</strong> {{ book.author }}</p>
+          <p class="card-text mb-3"><strong>Avg. Rating:</strong> {{ book.average_rating|floatformat:1 }}</p>
+          <a href="{% url 'book_detail' book.id %}"
+             class="btn btn-outline-primary">View Details</a>
         </div>
       </div>
     </div>
