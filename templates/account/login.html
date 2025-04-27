@@ -12,14 +12,14 @@
       {% blocktrans with provider.name as provider %}Connect {{ provider }}{% endblocktrans %}
     </h1>
     <p class="text-center mb-4">
-      {% blocktrans with provider.name as provider %}You are about to connect a new third-party account from {{ provider }}.{% endblocktrans %}
+      {% blocktrans with provider.name as provider %}You are about to connect a new third-party account from Google.{% endblocktrans %}
     </p>
   {% else %}
     <h1 class="text-center mb-3">
-      {% blocktrans with provider.name as provider %}Log In / Sign Up Via {{ provider }}{% endblocktrans %}
+      {% blocktrans with provider.name as provider %}Log In / Sign Up Via Google{% endblocktrans %}
     </h1>
     <p class="text-center mb-4">
-      {% blocktrans with provider.name as provider %}You are about to sign in using a third-party account from {{ provider }}.{% endblocktrans %}
+      {% blocktrans with provider.name as provider %}You are about to sign in using a third-party account from Google.{% endblocktrans %}
     </p>
   {% endif %}
 
@@ -33,9 +33,4 @@
         {% endslot %}
     {% endelement %}
     </div>
-
-  <p class="text-center mt-3">
-    {% trans "Don't have an account?" %} 
-    <a href="{% url 'account_signup' %}">{% trans "Sign Up" %}</a>
-  </p>
 {% endblock content %}
