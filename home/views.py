@@ -9,6 +9,7 @@ from django.http import Http404
 from home.models import Book
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
+from allauth.socialaccount.models import SocialAccount
 
 
 from .forms import PatronProfileSettingsForm, ProfileSettingsForm, BookForm, CollectionForm, AuthorizedUsersForm, RatingForm, CommentForm
@@ -79,7 +80,10 @@ def profile_settings(request):
         if form.is_valid():
             profile = form.save()
             return redirect("home")
-    return render(request, "home/profile_settings.html", {"form": form})
+
+    social_account = SocialAccount.objects.get(user=request.user, provider='google')
+    email = social_account.extra_data['email']
+    return render(request, "home/profile_settings.html", {"form": form, "email": email})
 
 @login_required
 def add_book(request):
