@@ -13,7 +13,7 @@ from allauth.socialaccount.models import SocialAccount
 
 
 from .forms import PatronProfileSettingsForm, ProfileSettingsForm, BookForm, CollectionForm, AuthorizedUsersForm, RatingForm, CommentForm
-from .models import BorrowRequest, CollectionAccessRequest, UserProfile, Book, Collection, Book, Rating, Comment
+from .models import BorrowRequest, CollectionAccessRequest, UserProfile, Book, Collection, Book, Rating, Comment, BookImage
 
 def home(request):
     if request.user.is_authenticated:
@@ -291,6 +291,10 @@ def book_detail(request, book_id):
     comment_form = CommentForm(instance=existing_comment) if existing_comment else CommentForm()
 
     if request.method == 'POST':
+        if request.FILES.get('image'):
+            image_file = request.FILES['image']
+            BookImage.objects.create(book=book, image=image_file)
+            return redirect('book_detail', book_id=book_id)
         if 'rating_submit' in request.POST:  # Handle rating submission
             rating_form = RatingForm(request.POST, instance=existing_rating)
             if rating_form.is_valid():

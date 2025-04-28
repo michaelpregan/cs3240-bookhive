@@ -33,6 +33,11 @@ class Book(models.Model):
         avg = self.ratings.aggregate(Avg('rating'))['rating__avg']
         return round(avg, 1) if avg else 0
 
+class BookImage(models.Model):
+    book = models.ForeignKey(Book, related_name='images', on_delete=models.CASCADE)
+    image = models.ImageField(upload_to='other_images/')
+
+
 @receiver(post_delete, sender=Book)
 def delete_book_file(sender, instance, **kwargs):
     if instance.book_picture:

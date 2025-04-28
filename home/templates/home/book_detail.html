@@ -60,6 +60,28 @@
       <p>Not in any collections.</p>
     {% endif %}
   </div>
+    
+    <!-- image list -->
+  <div class="card shadow-sm mb-5 p-4">
+    <h4>Extra Images</h4>
+    {% if book.images.all %}
+        {% for image in book.images.all %}
+            <img src="{{ image.image.url }}" alt="Image" style="max-width: 300px; margin-bottom: 10px;">
+        {% endfor %}
+    {% else %}
+        <p>No images uploaded yet.</p>
+    {% endif %}
+      
+    {% if request.user.is_authenticated and request.user.userprofile.user_type == "librarian" %}
+      <h4>Upload a New Image</h4>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="file" name="image" required>
+            <button type="submit">Upload</button>
+        </form>
+    {% endif %}
+  
+  </div>
 
   <!-- ratings & comments side by side -->
   <div class="row">
@@ -134,6 +156,7 @@
           <p><a href="{% url 'account_login' %}">Log in</a> to comment.</p>
         {% endif %}
       </div>
+    
     </div>
   </div>
 </div>
