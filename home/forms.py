@@ -18,6 +18,9 @@ class ProfileSettingsForm(forms.ModelForm):
     
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['user_type'].choices = [
+            (UserProfile.UserType.PATRON, 'Patron'),
+        ]
     
     def save(self, commit=True):
         profile = super().save(commit=False)
