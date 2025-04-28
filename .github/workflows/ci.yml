@@ -23,6 +23,7 @@ jobs:
           - 5432:5432
 
     env:
+      SECRET_KEY:       ${{ secrets.SECRET_KEY }}
       POSTGRES_HOST: localhost
       POSTGRES_PORT: 5432
       POSTGRES_NAME:     ${{ secrets.POSTGRES_NAME }}
