@@ -3,11 +3,9 @@ name: Django CI
 on:
   push:
     branches:
-      - lib-view
       - main
   pull_request:
     branches:
-      - lib-view
       - main
 
 jobs:
@@ -16,7 +14,7 @@ jobs:
 
     services:
       db:
-        image: postgres
+        image: postgres:13
         env:
           POSTGRES_DB: ${{ secrets.POSTGRES_NAME }}
           POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
@@ -25,11 +23,11 @@ jobs:
           - 5432:5432
 
     env:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
       POSTGRES_NAME:     ${{ secrets.POSTGRES_NAME }}
       POSTGRES_USER:     ${{ secrets.POSTGRES_USER }}
-      POSTGRES_PWD: ${{ secrets.POSTGRES_PWD }}
-      POSTGRES_HOST:     db
-      POSTGRES_PORT:     5432
+      POSTGRES_PWD:   ${{ secrets.POSTGRES_PWD }}
 
     steps:
       - name: Checkout repository
@@ -39,6 +37,17 @@ jobs:
         uses: actions/setup-python@v4
         with:
           python-version: '3.10'
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client
+
+      - name: Wait for PostgreSQL
+        run: |
+          until pg_isready -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" -U "$POSTGRES_USER"; do
+            sleep 1
+          done
 
       - name: Install dependencies
         run: |
