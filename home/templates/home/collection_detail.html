@@ -9,6 +9,11 @@
     <div class="row mb-4">
       <div class="col-md-8">
         <h1>Collection: {{ collection.title }}</h1>
+          {% if collection.is_public %}
+            <p class="lead">Visibility: Public</p>
+          {% else %}
+            <p class="lead">Visibility: Private</p>
+          {% endif %}
         <p class="lead">{{ collection.description }}</p>
       </div>
       <div class="col-md-4 align-self-center">
