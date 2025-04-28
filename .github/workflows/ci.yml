@@ -20,14 +20,14 @@ jobs:
         env:
           POSTGRES_DB: ${{ secrets.POSTGRES_NAME }}
           POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PWD }}
+          POSTGRES_PWD: ${{ secrets.POSTGRES_PWD }}
         ports:
           - 5432:5432
 
     env:
       POSTGRES_NAME:     ${{ secrets.POSTGRES_NAME }}
       POSTGRES_USER:     ${{ secrets.POSTGRES_USER }}
-      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PWD }}
+      POSTGRES_PWD: ${{ secrets.POSTGRES_PWD }}
       POSTGRES_HOST:     localhost
       POSTGRES_PORT:     5432
 
