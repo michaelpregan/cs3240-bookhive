@@ -18,14 +18,15 @@ jobs:
       db:
         image: postgres
         env:
-          POSTGRES_DB: postgres
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ${{ secrets.POSTGRES_NAME }}
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PWD }}
         ports:
           - 5432:5432
 
     env:
-      DATABASE_URL: "postgres://test_user:test_password@localhost:5432/test_db"
+      DATABASE_URL: ${{ secrets.POSTGRES_URL }}
+
 
     steps:
       - name: Checkout repository
