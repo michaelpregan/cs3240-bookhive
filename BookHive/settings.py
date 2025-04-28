@@ -111,7 +111,7 @@ DATABASES = {
         'ENGINE':   'django.db.backends.postgresql',
         'NAME':     env("POSTGRES_NAME"),
         'USER':     env("POSTGRES_USER"),
-        'PASSWORD': env("POSTGRES_PWD"),
+        'PASSWORD': env("POSTGRES_PASSWORD"),
         'HOST':     'localhost',       # or your DB host
         'PORT':     '5432',            # default Postgres port
     }
