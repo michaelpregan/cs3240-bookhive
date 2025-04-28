@@ -4,6 +4,7 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.db.models import Avg
+from django.utils import timezone
 
 
 
@@ -51,11 +52,12 @@ class Collection(models.Model):
 
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    first_name = models.CharField(max_length=255, blank=True, null=True)
-    last_name = models.CharField(max_length=255, blank=True, null=True)    
+    first_name = models.CharField(max_length=255, blank=False, null=True)
+    last_name = models.CharField(max_length=255, blank=False, null=True)
     age = models.PositiveIntegerField(blank=True, null=True)
     location = models.CharField(max_length=255, blank=True, null=True)
     university = models.CharField(max_length=255, blank=True, null=True)
+    date_joined = models.DateTimeField(default=timezone.now)
     borrowed_books = models.ManyToManyField(Book, blank=True, related_name='borrowed_by')
 
     class UserType(models.TextChoices):

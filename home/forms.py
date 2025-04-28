@@ -6,14 +6,15 @@ from django.contrib.auth.models import User
 class ProfileSettingsForm(forms.ModelForm):
     class Meta:
         model = UserProfile
-        fields = ['first_name', 'last_name', 'age', 'location', 'university', 'user_type', 'profile_picture']
+        fields = ['first_name', 'last_name', 'age', 'location', 'university', 'user_type', 'date_joined', 'profile_picture']
         widgets = {
-            'first_name': forms.TextInput(attrs={'class': 'form-control'}),
-            'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'first_name': forms.TextInput(attrs={'class': 'form-control', 'required': True}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control', 'required': True}),
             'age': forms.NumberInput(attrs={'class': 'form-control', 'min': 1}),
             'location': forms.TextInput(attrs={'class': 'form-control'}),
             'university': forms.TextInput(attrs={'class': 'form-control'}),
-            'user_type': forms.Select(attrs={'class': 'form-control'})
+            'user_type': forms.Select(attrs={'class': 'form-control'}),
+            'date_joined': forms.DateTimeInput(attrs={'class': 'form-control', 'readonly': True})
         }
     
     def __init__(self, *args, **kwargs):
@@ -36,13 +37,14 @@ class ProfileSettingsForm(forms.ModelForm):
 class PatronProfileSettingsForm(forms.ModelForm):
     class Meta:
         model = UserProfile
-        fields = ['first_name', 'last_name', 'age', 'location', 'university', 'profile_picture']
+        fields = ['first_name', 'last_name', 'age', 'location', 'university', 'date_joined', 'profile_picture']
         widgets = {
             'first_name': forms.TextInput(attrs={'class': 'form-control'}),
             'last_name': forms.TextInput(attrs={'class': 'form-control'}),
             'age': forms.NumberInput(attrs={'class': 'form-control', 'min': 1}),
             'location': forms.TextInput(attrs={'class': 'form-control'}),
             'university': forms.TextInput(attrs={'class': 'form-control'}),
+            'date_joined': forms.DateTimeInput(attrs={'class': 'form-control', 'readonly': True})
         }
     
     def __init__(self, *args, **kwargs):
