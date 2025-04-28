@@ -23,7 +23,7 @@ jobs:
           - 5432:5432
 
     env:
-      POSTGRES_HOST: db
+      POSTGRES_HOST: localhost
       POSTGRES_PORT: 5432
       POSTGRES_NAME:     ${{ secrets.POSTGRES_NAME }}
       POSTGRES_USER:     ${{ secrets.POSTGRES_USER }}
