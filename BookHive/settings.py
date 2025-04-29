@@ -19,6 +19,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 import environ
 import os
+import dj_database_url
 env = environ.Env()
 environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
 
@@ -107,16 +108,22 @@ WSGI_APPLICATION = "BookHive.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE':   'django.db.backends.postgresql',
-        'NAME':     env("POSTGRES_NAME"),
-        'USER':     env("POSTGRES_USER"),
-        'PASSWORD': env("POSTGRES_PASSWORD"),
-        'HOST':     'localhost',       # or your DB host
-        'PORT':     '5432',            # default Postgres port
+if os.getenv("DATABASE_URL"):
+    # On Heroku: use the DATABASE_URL that the Postgres add-on injects
+    DATABASES = {
+        "default": dj_database_url.config(
+            conn_max_age=600,    # persist connections
+            ssl_require=True     # Heroku Postgres requires SSL
+        )
     }
-}
+else:
+    # Locally: fall back to a simple SQLite file
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # Password validation
