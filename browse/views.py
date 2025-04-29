@@ -7,7 +7,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from home.models import Book, BorrowRequest, Collection, CollectionAccessRequest
+from home.models import Book, BorrowRequest, Collection, CollectionAccessRequest, Notification
 
 def browse_home(request):
     q           = request.GET.get('q', '').strip()

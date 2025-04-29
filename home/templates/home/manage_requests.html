@@ -29,14 +29,34 @@ References
           <td>{{ req.book.title }}</td>
           <td>{{ req.requested_at|date:"M d, Y H:i" }}</td>
           <td>
-            <a href="{% url 'process_borrow_request' req.id 'approve' %}" 
+            <!-- <a href="{% url 'process_borrow_request' req.id 'approve' %}" 
                class="btn btn-success btn-sm">
                Approve
             </a>
             <a href="{% url 'process_borrow_request' req.id 'deny' %}" 
                class="btn btn-danger btn-sm">
                Deny
-            </a>
+            </a> -->
+            <form 
+              method="post" 
+              action="{% url 'process_borrow_request' req.id 'approve' %}" 
+              style="display:inline"
+            >
+              {% csrf_token %}
+              <button type="submit" class="btn btn-success btn-sm">
+                Approve
+              </button>
+            </form>
+            <form 
+              method="post" 
+              action="{% url 'process_borrow_request' req.id 'deny' %}" 
+              style="display:inline"
+            >
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-sm">
+                Deny
+              </button>
+            </form>
           </td>
         </tr>
         {% endfor %}

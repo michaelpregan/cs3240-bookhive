@@ -3,7 +3,7 @@ References
 * https://stackoverflow.com/questions/4870619/django-after-login-redirect-user-to-his-custom-page-mysite-com-username
 """
 from django.contrib import admin
-from .models import UserProfile, Book, Collection
+from .models import UserProfile, Book, Collection, Notification
 
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
@@ -22,3 +22,9 @@ class CollectionAdmin(admin.ModelAdmin):
     list_display = ('id', 'title', 'creator', 'is_public')
     search_fields = ('title', 'creator__username')
     list_filter = ('is_public',)
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ('user', 'message', 'read')
+    list_filter  = ('read',)
+    search_fields = ('user__username', 'message')
