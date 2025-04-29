@@ -9,6 +9,7 @@
     <div class="row mb-4">
       <div class="col-md-8">
         <h1>Collection: {{ collection.title }}</h1>
+        <p class="lead">Creator: {{ collection.creator }}</p>
           {% if collection.is_public %}
             <p class="lead">Visibility: Public</p>
           {% else %}
