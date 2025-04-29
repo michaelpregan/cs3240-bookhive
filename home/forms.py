@@ -58,12 +58,6 @@ class PatronProfileSettingsForm(forms.ModelForm):
             profile.save()
         return profile
 class BookForm(forms.ModelForm):
-    collections = forms.ModelMultipleChoiceField(
-        queryset=Collection.objects.all(),
-        required=False,
-        widget=forms.CheckboxSelectMultiple
-    )
-    
     class Meta:
         model = Book
         fields = ['title', 'author', 'isbn', 'subject', 'publication_year', 'description','book_picture','location', 'borrow_length']
