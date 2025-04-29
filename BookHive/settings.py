@@ -116,6 +116,17 @@ if os.getenv("DATABASE_URL"):
             ssl_require=True     # Heroku Postgres requires SSL
         )
     }
+elif os.getenv("GITHUB_ACTIONS") == "true":
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': 'postgres',
+            'USER': 'postgres',
+            'PASSWORD': 'postgres',
+            'HOST': 'localhost',
+            'PORT': 5432,
+        }
+    }
 else:
     # Locally: fall back to a simple SQLite file
     DATABASES = {
