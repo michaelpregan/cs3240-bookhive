@@ -87,6 +87,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",
     'home.middleware.BlockAdminAccessMiddleware',
+    'home.middleware.NotificationMiddleware',
 ]
 
 ROOT_URLCONF = "BookHive.urls"

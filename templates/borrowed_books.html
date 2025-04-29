@@ -27,6 +27,20 @@ References
     </div>
   </div>
 
+  {% if notifications %}
+    <div class="alert alert-info mb-4" role="alert">
+      <h4 class="alert-heading"> You’ve got notifications</h4>
+      <ul class="list-group">
+        {% for note in notifications %}
+          <li class="list-group-item">
+            {{ note.message }}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+
   <div class="row">
 
     <!-- Filter Sidebar -->
