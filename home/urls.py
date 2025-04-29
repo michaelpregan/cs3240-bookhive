@@ -1,3 +1,7 @@
+"""
+References
+*
+"""
 from django.urls import path
 from .views import (
     home, manage_requests, process_borrow_request, process_collection_request, profile_settings, librarian_view, patron_view,
