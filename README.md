@@ -1,5 +1,5 @@
 # BookHive: A new way to lend and borrow textbooks!
-A CLA for CS 3240 by Srnitia Prenkumar, Steven Qian, Michael Regan, Shaunak Sinha, and Joyce Yang.
+A CLA for CS 3240 by Srinita Prenkumar, Steven Qian, Michael Regan, Shaunak Sinha, and Joyce Yang.
 
 **ALL REFERENCES**
 * https://stackoverflow.com/questions/76647063/how-to-select-multiple-choices-for-a-field-in-django
