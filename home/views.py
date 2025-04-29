@@ -10,6 +10,7 @@ from home.models import Book
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from allauth.socialaccount.models import SocialAccount
+from django.views.decorators.http import require_POST
 
 
 from .forms import PatronProfileSettingsForm, ProfileSettingsForm, BookForm, CollectionForm, AuthorizedUsersForm, RatingForm, CommentForm
@@ -37,12 +38,21 @@ def patron_view(request):
     my_collections = Collection.objects.filter(creator=request.user)
     authorized_collections = Collection.objects.filter(authorized_users=request.user)
     other_private_collections = Collection.objects.filter(is_public=False).exclude(creator=request.user).exclude(authorized_users=request.user)
+    # notifications = request.user.notifications.unread().order_by('-id')
+    
+    unread_notes = request.user.notifications.unread().order_by('-id')
+
+    for note in unread_notes:
+        messages.info(request, note.message)
+        note.read = True
+        note.save()
 
     return render(request, 'home/patron_view.html', {
         'books': books,
         'collections': my_collections,
         'authorized_collections': authorized_collections,
-        'other_private_collections': other_private_collections
+        'other_private_collections': other_private_collections,
+        # 'notifications': notifications,
     }
 )
 
@@ -102,7 +112,7 @@ def add_book(request):
             book.owner = request.user 
             form.save()
 
-            selected_collections = form.cleaned_data.get('collections')
+            selected_collections = form.cleaned_data.get('collections') or []
             for collection in selected_collections:
                 collection.items.add(book)
 
@@ -505,13 +515,22 @@ def process_borrow_request(request, request_id, action):
             status='pending'
         ).exclude(pk=borrow_request.pk).update(status='denied')
 
+        # print("TO CHECK: creating notification for", borrow_request.requester.username)
+        Notification.objects.create(
+            user = borrow_request.requester,
+            message = f"Your borrow request for “{borrow_request.book.title}” has been approved!",
+        )
+
         messages.success(request, f"Borrow request for '{borrow_request.book.title}' approved!")
+    
     elif action == "deny":
         borrow_request.status = "denied"
         messages.info(request, f"Borrow request for '{borrow_request.book.title}' denied.")
+    
     borrow_request.save()
     return redirect('manage_requests')
 
+@require_POST
 @login_required
 def upgrade_to_librarian(request, user_id):
     if request.user.userprofile.user_type != "librarian":
