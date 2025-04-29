@@ -42,7 +42,10 @@ def patron_view(request):
         return redirect('home')
     books = Book.objects.filter(owner=request.user)
     my_collections = Collection.objects.filter(creator=request.user)
-    authorized_collections = Collection.objects.filter(authorized_users=request.user)
+    authorized_collections = Collection.objects.filter(
+        Q(authorized_users=request.user) |
+        Q(is_public=True)
+    ).distinct()
     other_private_collections = Collection.objects.filter(is_public=False).exclude(creator=request.user).exclude(authorized_users=request.user)
     # notifications = request.user.notifications.unread().order_by('-id')
     
@@ -546,8 +549,13 @@ def process_borrow_request(request, request_id, action):
         messages.success(request, f"Borrow request for '{borrow_request.book.title}' approved!")
     elif action == "deny":
         borrow_request.status = "denied"
+        Notification.objects.create(
+            user = borrow_request.requester,
+            message = f"Your borrow request for “{borrow_request.book.title}” has been denied."
+        )
         messages.info(request, f"Borrow request for '{borrow_request.book.title}' denied.")
-    
+
+
     borrow_request.save()
     return redirect('manage_requests')
 
@@ -570,7 +578,10 @@ def upgrade_to_librarian(request, user_id):
 @login_required
 def all_collections(request):
     public_collections = Collection.objects.filter(is_public=True)
-    authorized_collections = Collection.objects.filter(authorized_users=request.user)
+    authorized_collections = Collection.objects.filter(
+        Q(authorized_users=request.user) |
+        Q(is_public=True)
+    ).distinct()
     return render(request, 'home/collection_list.html', {
         'collections': public_collections,
         'authorized_collections': authorized_collections
