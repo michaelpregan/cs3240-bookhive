@@ -131,6 +131,7 @@ class BorrowRequest(models.Model):
     requester = models.ForeignKey(User, on_delete=models.CASCADE, related_name='borrow_requests')
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
     requested_at = models.DateTimeField(auto_now_add=True)
+    due_date = models.DateTimeField(blank=True, null=True)
 
     def __str__(self):
         return f"{self.requester.username} requests {self.book.title} ({self.status})"
