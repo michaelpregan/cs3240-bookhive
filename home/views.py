@@ -13,7 +13,7 @@ from allauth.socialaccount.models import SocialAccount
 
 
 from .forms import PatronProfileSettingsForm, ProfileSettingsForm, BookForm, CollectionForm, AuthorizedUsersForm, RatingForm, CommentForm
-from .models import BorrowRequest, CollectionAccessRequest, UserProfile, Book, Collection, Book, Rating, Comment
+from .models import BorrowRequest, CollectionAccessRequest, UserProfile, Book, Collection, Book, Rating, Comment, BookImage
 
 def home(request):
     if request.user.is_authenticated:
@@ -51,10 +51,12 @@ def librarian_view(request):
     if request.user.userprofile.user_type != "librarian":
         return redirect('home')
     books = Book.objects.filter(owner=request.user)
+    all_books = Book.objects.all()
     collections = Collection.objects.filter(creator=request.user)
     authorized_collections = Collection.objects.filter(authorized_users=request.user)
     return render(request, 'home/librarian_view.html', {
         'books': books,
+        'all_books': all_books,
         'collections': collections,
         'authorized_collections': authorized_collections
     })
@@ -111,7 +113,9 @@ def add_book(request):
 
 @login_required
 def edit_book(request, book_id):
-    book = get_object_or_404(Book, pk=book_id, owner=request.user)
+    book = get_object_or_404(Book, pk=book_id)
+    if request.user.userprofile.user_type != "librarian":
+        return redirect('/')
     if request.method == 'POST':
         form = BookForm(request.POST, request.FILES, instance=book)
         if form.is_valid():
@@ -135,16 +139,23 @@ def edit_book(request, book_id):
 
 @login_required
 def delete_book(request, book_id):
-    book = get_object_or_404(Book, pk=book_id, owner=request.user)
+    book = get_object_or_404(Book, pk=book_id)
+    if request.user.userprofile.user_type != "librarian":
+        return redirect('/')
     if request.method == 'POST':
         book.delete()
         return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
 
 @receiver(post_delete, sender=Book)
-def delete_book_picture(sender, instance, **kwargs):
+def delete_book_pictures(sender, instance, **kwargs):
     if instance.book_picture:
         instance.book_picture.delete(save=False)
+
+    for image in instance.images.all():
+        if image.image:
+            image.image.delete(save=False)
+        image.delete()
 
 @login_required
 def add_collection(request):
@@ -291,6 +302,10 @@ def book_detail(request, book_id):
     comment_form = CommentForm(instance=existing_comment) if existing_comment else CommentForm()
 
     if request.method == 'POST':
+        if request.FILES.get('image'):
+            image_file = request.FILES['image']
+            BookImage.objects.create(book=book, image=image_file)
+            return redirect('book_detail', book_id=book_id)
         if 'rating_submit' in request.POST:  # Handle rating submission
             rating_form = RatingForm(request.POST, instance=existing_rating)
             if rating_form.is_valid():

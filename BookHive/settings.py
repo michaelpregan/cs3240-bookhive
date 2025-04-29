@@ -27,7 +27,7 @@ environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-h@u=7d6$7tgd@4+_if25^_p9j@%+ml28tvh65_%)u^22zxymsg"
+SECRET_KEY = env('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -80,6 +80,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",
+    'home.middleware.BlockAdminAccessMiddleware',
 ]
 
 ROOT_URLCONF = "BookHive.urls"
@@ -111,7 +112,7 @@ DATABASES = {
         'ENGINE':   'django.db.backends.postgresql',
         'NAME':     env("POSTGRES_NAME"),
         'USER':     env("POSTGRES_USER"),
-        'PASSWORD': env("POSTGRES_PWD"),
+        'PASSWORD': env("POSTGRES_PASSWORD"),
         'HOST':     'localhost',       # or your DB host
         'PORT':     '5432',            # default Postgres port
     }
@@ -190,14 +191,3 @@ if os.getenv("GITHUB_ACTIONS") != "true":
     AWS_S3_CUSTOM_DOMAIN = f"{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com"
     MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/media/"
     MEDIA_ROOT = None
-else:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': 'postgres',
-            'USER': 'postgres',
-            'PASSWORD': 'postgres',
-            'HOST': 'localhost',
-            'PORT': 5432,
-        }
-    }
