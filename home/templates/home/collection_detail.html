@@ -91,15 +91,17 @@
                       View Details
                     </a>
                     {% if user.is_authenticated %}
-                      <form method="post"
-                            action="{% url 'browse' %}"
-                            class="d-inline">
-                        {% csrf_token %}
-                        <input type="hidden" name="book_id" value="{{ book.id }}">
-                        <button class="btn btn-sm btn-success">
-                          Borrow
-                        </button>
-                      </form>
+                        {% if book.BookStatus.AVAILABLE %}
+                            <form method="post"
+                                action="{% url 'browse' %}"
+                                class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="book_id" value="{{ book.id }}">
+                            <button class="btn btn-sm btn-success">
+                                Borrow
+                            </button>
+                            </form>
+                        {% endif %}
                     {% endif %}
                   </div>
                 </div>

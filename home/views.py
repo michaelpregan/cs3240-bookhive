@@ -13,7 +13,7 @@ from allauth.socialaccount.models import SocialAccount
 
 
 from .forms import PatronProfileSettingsForm, ProfileSettingsForm, BookForm, CollectionForm, AuthorizedUsersForm, RatingForm, CommentForm
-from .models import BorrowRequest, CollectionAccessRequest, UserProfile, Book, Collection, Book, Rating, Comment, BookImage
+from .models import BorrowRequest, CollectionAccessRequest, UserProfile, Book, Collection, Book, Rating, Comment, BookImage, Notification
 
 def home(request):
     if request.user.is_authenticated:
@@ -125,12 +125,6 @@ def edit_book(request, book_id):
                 uploaded_file.seek(0)
                 book.book_picture = uploaded_file
             book.save()
-
-            for collection in Collection.objects.filter(items=book):
-                collection.items.remove(book)
-            selected_collections = form.cleaned_data.get('collections')
-            for collection in selected_collections:
-                collection.items.add(book)
 
             return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
     else:
@@ -498,12 +492,19 @@ def process_borrow_request(request, request_id, action):
         messages.error(request, "Access denied.")
         return redirect('home')
     borrow_request = get_object_or_404(BorrowRequest, pk=request_id)
+
     if action == "approve":
         borrow_request.status = "approved"
         borrower_profile = borrow_request.requester.userprofile
         borrower_profile.borrowed_books.add(borrow_request.book)
         borrow_request.book.book_status = "borrowed"
         borrow_request.book.save()
+
+        BorrowRequest.objects.filter(
+            book=borrow_request.book,
+            status='pending'
+        ).exclude(pk=borrow_request.pk).update(status='denied')
+
         messages.success(request, f"Borrow request for '{borrow_request.book.title}' approved!")
     elif action == "deny":
         borrow_request.status = "denied"
