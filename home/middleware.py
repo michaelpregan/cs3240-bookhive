@@ -1,6 +1,6 @@
 """
 References
-*
+* https://medium.com/@nasim.fatima015/implementing-request-and-response-logging-middleware-in-django-d08a4dbf4dfb
 """
 from django.contrib.auth import logout
 from django.shortcuts import redirect

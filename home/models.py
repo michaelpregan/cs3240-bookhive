@@ -1,6 +1,8 @@
 """
 References
-*
+* https://stackoverflow.com/questions/76647063/how-to-select-multiple-choices-for-a-field-in-django
+* https://stackoverflow.com/questions/72675222/how-to-give-specific-users-specific-persmissions-to-view-and-edit-specific-areas
+* https://stackoverflow.com/questions/67765946/check-if-a-user-type-exists-in-manytomanyfield-in-django
 """
 from django.db import models
 from django.contrib.auth.models import User

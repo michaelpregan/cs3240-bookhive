@@ -1,6 +1,6 @@
 """
 References
-*
+* https://stackoverflow.com/questions/72675222/how-to-give-specific-users-specific-persmissions-to-view-and-edit-specific-areas
 """
 from django.contrib.auth.models import User
 from django.shortcuts import render, redirect, get_object_or_404
