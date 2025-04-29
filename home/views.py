@@ -53,7 +53,7 @@ def librarian_view(request):
     books = Book.objects.filter(owner=request.user)
     all_books = Book.objects.all()
     collections = Collection.objects.filter(creator=request.user)
-    authorized_collections = Collection.objects.filter(authorized_users=request.user)
+    authorized_collections = Collection.objects.all()
     return render(request, 'home/librarian_view.html', {
         'books': books,
         'all_books': all_books,
@@ -102,7 +102,7 @@ def add_book(request):
             book.owner = request.user 
             form.save()
 
-            selected_collections = form.cleaned_data.get('collections')
+            selected_collections = form.cleaned_data.get('collections', []) or []
             for collection in selected_collections:
                 collection.items.add(book)
 

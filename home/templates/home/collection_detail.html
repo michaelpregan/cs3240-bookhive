@@ -15,7 +15,23 @@
           {% else %}
             <p class="lead">Visibility: Private</p>
           {% endif %}
-        <p class="lead">{{ collection.description }}</p>
+        <p class="lead">Description: {{ collection.description }}</p>
+
+        {% if not collection.is_public %}
+          <div class="mb-4">
+            <h5>Authorized Users: </h5>
+            {% if collection.authorized_users.exists %}
+              <p>
+                {% for user in collection.authorized_users.all %}
+                  {{ user.username }}{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+              </p>
+            {% else %}
+              <p>No patrons have been granted access.</p>
+            {% endif %}
+          </div>
+        {% endif %}
+              
       </div>
       <div class="col-md-4 align-self-center">
         <form method="GET" class="d-flex">
