@@ -142,9 +142,14 @@ def delete_book(request, book_id):
     return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
 
 @receiver(post_delete, sender=Book)
-def delete_book_picture(sender, instance, **kwargs):
+def delete_book_pictures(sender, instance, **kwargs):
     if instance.book_picture:
         instance.book_picture.delete(save=False)
+
+    for image in instance.images.all():
+        if image.image:
+            image.image.delete(save=False)
+        image.delete()
 
 @login_required
 def add_collection(request):
