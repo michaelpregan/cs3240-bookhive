@@ -51,10 +51,12 @@ def librarian_view(request):
     if request.user.userprofile.user_type != "librarian":
         return redirect('home')
     books = Book.objects.filter(owner=request.user)
+    all_books = Book.objects.all()
     collections = Collection.objects.filter(creator=request.user)
     authorized_collections = Collection.objects.filter(authorized_users=request.user)
     return render(request, 'home/librarian_view.html', {
         'books': books,
+        'all_books': all_books,
         'collections': collections,
         'authorized_collections': authorized_collections
     })
@@ -111,7 +113,9 @@ def add_book(request):
 
 @login_required
 def edit_book(request, book_id):
-    book = get_object_or_404(Book, pk=book_id, owner=request.user)
+    book = get_object_or_404(Book, pk=book_id)
+    if request.user.userprofile.user_type != "librarian":
+        return redirect('/')
     if request.method == 'POST':
         form = BookForm(request.POST, request.FILES, instance=book)
         if form.is_valid():
@@ -135,7 +139,9 @@ def edit_book(request, book_id):
 
 @login_required
 def delete_book(request, book_id):
-    book = get_object_or_404(Book, pk=book_id, owner=request.user)
+    book = get_object_or_404(Book, pk=book_id)
+    if request.user.userprofile.user_type != "librarian":
+        return redirect('/')
     if request.method == 'POST':
         book.delete()
         return redirect('patron_view' if request.user.userprofile.user_type == "patron" else 'librarian_view')
