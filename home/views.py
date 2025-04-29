@@ -13,7 +13,7 @@ from allauth.socialaccount.models import SocialAccount
 
 
 from .forms import PatronProfileSettingsForm, ProfileSettingsForm, BookForm, CollectionForm, AuthorizedUsersForm, RatingForm, CommentForm
-from .models import BorrowRequest, CollectionAccessRequest, UserProfile, Book, Collection, Book, Rating, Comment, BookImage
+from .models import BorrowRequest, CollectionAccessRequest, UserProfile, Book, Collection, Book, Rating, Comment, BookImage, Notification
 
 def home(request):
     if request.user.is_authenticated:

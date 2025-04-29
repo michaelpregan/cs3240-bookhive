@@ -7,6 +7,11 @@
 <div class="container py-5">
   <!-- Page Header -->
   <div class="row mb-4">
+    <div class="text-center">
+        {% if user.userprofile.borrowed_books.count > 0 %}
+            <h5 style="color: green;">You have borrowed books! Check out the Borrowed Books section.</h5>
+        {% endif %}
+    </div>
     <div class="col-md-8">
       <h1>Browse Library</h1>
       <p class="lead">Explore books and collections from our community.</p>
