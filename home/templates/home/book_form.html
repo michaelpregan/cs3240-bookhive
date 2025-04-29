@@ -3,17 +3,35 @@ References
 * 
 -->
 {% extends 'base.html' %}
-{% load static %}
 
-{% block title %}{% if form.instance.pk %}Edit Book{% else %}Add Book{% endif %}{% endblock title %}
+{% block title %}
+  {% if form.instance.pk %}Edit Book{% else %}Add a New Book{% endif %}
+{% endblock title %}
 
 {% block content %}
-  <h1>{% if form.instance.pk %}Edit Book{% else %}Add a New Book{% endif %}</h1>
-  
-  <form method="POST" enctype="multipart/form-data">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button type="submit">Save Book</button>
-  </form>
-  
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white">
+          <h4 class="mb-0">
+            {% if form.instance.pk %}Edit Book{% else %}Add a New Book{% endif %}
+          </h4>
+        </div>
+        <div class="card-body">
+          <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {{ form.as_p }}
+            <div class="text-end mt-4">
+              <button type="submit" class="btn btn-primary">
+                {% if form.instance.pk %}Update Book{% else %}Save Book{% endif %}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock content %}

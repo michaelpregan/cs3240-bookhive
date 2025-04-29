@@ -36,15 +36,20 @@ References
     <div class="col-md-8">
       <div class="card shadow-sm p-4 h-100">
         <h2 class="card-title">{{ book.title }}</h2>
-        <p class="mb-1"><strong>Author:</strong> {{ book.author }}</p>
+        <p class="mb-1"><strong>Author:</strong> {{ book.author|default:"N/A" }}</p>
         <p class="mb-1"><strong>ISBN:</strong> {{ book.isbn|default:"N/A" }}</p>
         <p class="mb-1"><strong>Subject:</strong> {{ book.subject|default:"N/A" }}</p>
         <p class="mb-1"><strong>Year:</strong> {{ book.publication_year|default:"N/A" }}</p>
         <p class="mb-1"><strong>Location:</strong> {{ book.location|default:"N/A" }}</p>
         <p class="mb-1"><strong>Status:</strong> {{ book.book_status|capfirst }}</p>
-        <p class="mb-3">{{ book.description|default:"No description available." }}</p>
-
-        
+        <p class="mb-1"><strong>Due Date:</strong> 
+          {% if due_date %}
+            {{ due_date|date:"M d, Y" }}
+          {% else %}
+            N/A
+          {% endif %}</p>  
+        <p class="mb-1"><strong>Borrow Length:</strong> {{ book.borrow_length|default:"N/A" }} days</p>
+        <p class="mb-3"><strong>Description: </strong>{{ book.description|default:"No description available." }}</p>
       </div>
     </div>
   </div>
