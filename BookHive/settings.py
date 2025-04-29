@@ -120,9 +120,9 @@ elif os.getenv("GITHUB_ACTIONS") == "true":
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
-            'NAME': 'postgres',
-            'USER': 'postgres',
-            'PASSWORD': 'postgres',
+            'NAME': env("POSTGRES_NAME"),
+            'USER': env("POSTGRES_USER"),
+            'PASSWORD': env("POSTGRES_PASSWORD"),
             'HOST': 'localhost',
             'PORT': 5432,
         }
