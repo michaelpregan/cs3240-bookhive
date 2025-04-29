@@ -549,8 +549,13 @@ def process_borrow_request(request, request_id, action):
         messages.success(request, f"Borrow request for '{borrow_request.book.title}' approved!")
     elif action == "deny":
         borrow_request.status = "denied"
+        Notification.objects.create(
+            user = borrow_request.requester,
+            message = f"Your borrow request for “{borrow_request.book.title}” has been denied."
+        )
         messages.info(request, f"Borrow request for '{borrow_request.book.title}' denied.")
-    
+
+
     borrow_request.save()
     return redirect('manage_requests')
 
