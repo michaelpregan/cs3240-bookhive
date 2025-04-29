@@ -492,12 +492,19 @@ def process_borrow_request(request, request_id, action):
         messages.error(request, "Access denied.")
         return redirect('home')
     borrow_request = get_object_or_404(BorrowRequest, pk=request_id)
+
     if action == "approve":
         borrow_request.status = "approved"
         borrower_profile = borrow_request.requester.userprofile
         borrower_profile.borrowed_books.add(borrow_request.book)
         borrow_request.book.book_status = "borrowed"
         borrow_request.book.save()
+
+        BorrowRequest.objects.filter(
+            book=borrow_request.book,
+            status='pending'
+        ).exclude(pk=borrow_request.pk).update(status='denied')
+
         messages.success(request, f"Borrow request for '{borrow_request.book.title}' approved!")
     elif action == "deny":
         borrow_request.status = "denied"
