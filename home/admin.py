@@ -1,6 +1,6 @@
 """
 References
-*
+* https://stackoverflow.com/questions/4870619/django-after-login-redirect-user-to-his-custom-page-mysite-com-username
 """
 from django.contrib import admin
 from .models import UserProfile, Book, Collection, Notification

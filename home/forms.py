@@ -1,6 +1,7 @@
 """
 References
-*
+* https://stackoverflow.com/questions/76647063/how-to-select-multiple-choices-for-a-field-in-django
+* https://stackoverflow.com/questions/6195424/how-to-insert-a-checkbox-in-a-django-form
 """
 from django import forms
 from .models import UserProfile, Book, Collection, Rating, Comment

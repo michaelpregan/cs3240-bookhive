@@ -1,6 +1,9 @@
 """
 References
-*
+* https://stackoverflow.com/questions/62925571/how-do-i-use-env-in-django
+* https://stackoverflow.com/questions/26933834/django-retrieval-of-list-of-files-in-s3-bucket
+* https://stackoverflow.com/questions/54570694/unable-to-upload-media-files-to-s3-using-django
+* https://gist.github.com/sirodoht/f598d14e9644e2d3909629a41e3522ad
 """
 
 """

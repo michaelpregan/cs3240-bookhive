@@ -1,6 +1,6 @@
 """
 References
-*
+* https://stackoverflow.com/questions/75658458/django-how-to-redirect-back-to-search-page-and-include-query-terms
 """
 from django.shortcuts import render, get_object_or_404, redirect
 from django.core.paginator import Paginator
