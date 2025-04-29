@@ -172,6 +172,10 @@ def add_collection(request):
             form.save_m2m()
 
             if not collection.is_public:
+                added_books = form.cleaned_data['items']
+                public_books = Collection.objects.filter(is_public=True, items__in=added_books).distinct()
+                for pub in public_books:
+                    pub.items.remove(*added_books)
                 return redirect('add_authorized_users', collection_id=collection.id)
 
             if collection.is_public:
@@ -217,6 +221,10 @@ def edit_collection(request, collection_id):
             form.save_m2m()
 
             if not updated_collection.is_public:
+                added_books = form.cleaned_data['items']
+                public_books = Collection.objects.filter(is_public=True, items__in=added_books).distinct()
+                for pub in public_books:
+                    pub.items.remove(*added_books)
                 return redirect('add_authorized_users', collection_id=updated_collection.id)
 
             updated_collection.authorized_users.set(

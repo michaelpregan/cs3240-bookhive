@@ -7,7 +7,6 @@ from django.db.models import Avg
 from django.utils import timezone
 
 
-
 class Book(models.Model):
     owner = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     title = models.CharField(max_length=255)
