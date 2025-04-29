@@ -41,7 +41,10 @@ def patron_view(request):
         return redirect('home')
     books = Book.objects.filter(owner=request.user)
     my_collections = Collection.objects.filter(creator=request.user)
-    authorized_collections = Collection.objects.filter(authorized_users=request.user)
+    authorized_collections = Collection.objects.filter(
+        Q(authorized_users=request.user) |
+        Q(is_public=True)
+    ).distinct()
     other_private_collections = Collection.objects.filter(is_public=False).exclude(creator=request.user).exclude(authorized_users=request.user)
 
     return render(request, 'home/patron_view.html', {
@@ -553,7 +556,10 @@ def upgrade_to_librarian(request, user_id):
 @login_required
 def all_collections(request):
     public_collections = Collection.objects.filter(is_public=True)
-    authorized_collections = Collection.objects.filter(authorized_users=request.user)
+    authorized_collections = Collection.objects.filter(
+        Q(authorized_users=request.user) |
+        Q(is_public=True)
+    ).distinct()
     return render(request, 'home/collection_list.html', {
         'collections': public_collections,
         'authorized_collections': authorized_collections
