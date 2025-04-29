@@ -1,3 +1,5 @@
+from datetime import timedelta
+from django.utils import timezone
 from django.contrib.auth.models import User
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -327,7 +329,12 @@ def book_detail(request, book_id):
     # Check if the user has rated or commented (for button text)
     user_has_rated = existing_rating is not None
     user_has_commented = existing_comment is not None
-
+    
+    due_date = None
+    br = BorrowRequest.objects.filter(book=book, requester=request.user, status='approved').first()
+    if br:
+        due_date = br.due_date
+            
     context = {
         'book': book,
         'avg_rating': avg_rating,
@@ -337,6 +344,7 @@ def book_detail(request, book_id):
         'comment_form': comment_form,
         'user_has_rated': user_has_rated,
         'user_has_commented': user_has_commented,
+        'due_date': due_date,
     }
     return render(request, 'home/book_detail.html', context)
 
@@ -498,6 +506,8 @@ def process_borrow_request(request, request_id, action):
         borrower_profile = borrow_request.requester.userprofile
         borrower_profile.borrowed_books.add(borrow_request.book)
         borrow_request.book.book_status = "borrowed"
+        borrow_request.due_date = timezone.now().date() + timedelta(days=borrow_request.book.borrow_length)
+        borrow_request.save()
         borrow_request.book.save()
 
         BorrowRequest.objects.filter(
@@ -506,6 +516,7 @@ def process_borrow_request(request, request_id, action):
         ).exclude(pk=borrow_request.pk).update(status='denied')
 
         messages.success(request, f"Borrow request for '{borrow_request.book.title}' approved!")
+        
     elif action == "deny":
         borrow_request.status = "denied"
         messages.info(request, f"Borrow request for '{borrow_request.book.title}' denied.")

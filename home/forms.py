@@ -62,7 +62,22 @@ class BookForm(forms.ModelForm):
         model = Book
         fields = ['title', 'author', 'isbn', 'subject', 'publication_year', 'description','book_picture','location', 'borrow_length']
 
-
+        widgets = {
+            'title':             forms.TextInput(attrs={'class': 'form-control'}),
+            'author':            forms.TextInput(attrs={'class': 'form-control'}),
+            'isbn':              forms.TextInput(attrs={'class': 'form-control'}),
+            'subject':           forms.TextInput(attrs={'class': 'form-control'}),
+            'publication_year':  forms.NumberInput(attrs={'class': 'form-control'}),
+            'description':       forms.Textarea(   attrs={'class': 'form-control', 'rows': 4}),
+            'book_picture':      forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'location':          forms.TextInput(attrs={'class': 'form-control'}),
+            'borrow_length':     forms.NumberInput(attrs={'class': 'form-control'}),
+            'collections':       forms.CheckboxSelectMultiple(),
+        }
+        
+        labels = {
+            'borrow_length': 'Borrow Length (days)',
+        }
 class CollectionForm(forms.ModelForm):
     class Meta:
         model = Collection
