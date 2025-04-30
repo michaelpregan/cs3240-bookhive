@@ -1,17 +1,21 @@
-# BookHive: A new way to lend and borrow textbooks!
+# BookHive: A New Way to Lend and Borrow Textbooks!
 A CLA for CS 3240 by Srinita Prenkumar, Steven Qian, Michael Regan, Shaunak Sinha, and Joyce Yang.
+
 ![image](https://github.com/user-attachments/assets/66759a3b-834a-45d9-8cb7-c0d36f4d47a2)
-BookHive is a web application designed for book enthusiasts to discover and share their reading experiences. Whether you're looking for your next great read or want to connect with a community of book lovers, BookHive has you covered.
 
-# Functionality
-Book Discovery: Easily search for books by title or collection. Browse collections and view detailed book information, including author, publication details, ratings, and comments.
-Community Sharing: Engage with other book lovers by posting reviews and ratings. Borrow your favorite books, comment on books you like, and discover new books browsing feature.
-User Profiles: Showcase your reading journey with a customizable profile. Display your school, city, and tell others what you like while connecting with other users.
+BookHive is a web application designed for students to discover and share their textbooks from previous courses. Whether you're looking for your next semester or want to connect with a community of similar students, BookHive has you covered.
 
-# Access to site
+### Features
+Textbook Discovery: Easily search for textbooks by title or collection. Browse collections and view detailed textbook information, including author, publication details, ratings, and comments.
+
+Community Sharing: Engage with other students by posting reviews and ratings. Borrow your course textbooks, comment on books you used, and discover new textbooks with the browsing feature.
+
+User Profiles: Showcase your course journey with a customizable profile. Display your school, city, and tell others what you study while connecting with other users.
+
+### Access to site
 https://bookhive-app-344f0e06a82f.herokuapp.com/
 
-# References
+### References
 * https://stackoverflow.com/questions/76647063/how-to-select-multiple-choices-for-a-field-in-django
 * https://stackoverflow.com/questions/46236810/how-to-let-a-user-upload-an-image-in-django
 * https://stackoverflow.com/questions/62925571/how-do-i-use-env-in-django
