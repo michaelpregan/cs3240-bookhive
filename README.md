@@ -1,5 +1,5 @@
 # BookHive: A New Way to Lend and Borrow Textbooks!
-A CLA for CS 3240 by Srinita Prenkumar, Steven Qian, Michael Regan, Shaunak Sinha, and Joyce Yang.
+A CLA for CS 3240 by Srinita Prenkumar (Testing Manager), Steven Qian (Requirements Manager), Michael Regan (Software Architect), Shaunak Sinha (DevOps Manager), and Joyce Yang (Scrum Master).
 
 ![image](https://github.com/user-attachments/assets/66759a3b-834a-45d9-8cb7-c0d36f4d47a2)
 
